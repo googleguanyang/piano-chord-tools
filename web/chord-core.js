@@ -823,6 +823,112 @@
     };
   }
 
+  // ==================== 和声知识 & 好听的实用排列（Voicing） ====================
+  function makeVoicingMidis(rootPc, offsets) {
+    // 基准根音放在 C3–B3 (48–59)，若最高音过高则整体降八度，保证落在 C2(36)–C6(84) 舒适钢琴音区
+    var base = 48 + (((rootPc % 12) + 12) % 12);
+    if (base > 55) base -= 12; // G#3 以上放到 G#2–B2，低音更厚实且右手不挤
+    var ms = [];
+    for (var i = 0; i < offsets.length; i++) {
+      var m = base + offsets[i];
+      if (m >= 36 && m <= 84 && ms.indexOf(m) < 0) ms.push(m);
+    }
+    return ms.sort(function (a, b) { return a - b; });
+  }
+
+  function getChordVoicings(rootPc, quality, tbl) {
+    var t = tbl || FLAT;
+    var q = quality || '';
+    var knowledge = '';
+    var specs = [];
+
+    if (q === '' || q === 'add9' || q === '6' || q === '6/9' || q === 'add11') {
+      knowledge = '明亮稳定、阳光开阔。弹流行伴奏时，把 3 音放到高声部（开放十度）或悄悄加上 9 音（add9），立刻告别生硬柱式感。';
+      specs = [
+        { name: '流行开放 (1-5 + 9-3-5)', tip: '抒情万能铺底', iv: [0, 7, 14, 16, 19] },
+        { name: '宽阔十度 (1-5-10)', tip: '大气清透', iv: [0, 7, 16, 19] },
+        { name: '爵士六九 (1-3-6-9)', tip: '复古微甜', iv: [0, 12, 16, 21, 26] }
+      ];
+    } else if (q === 'm' || q === 'madd9' || q === 'm6' || q === 'm6/9' || q === 'madd11') {
+      knowledge = '内敛忧郁、富有叙事感。小三和弦极适合叠入 9 音（madd9）或 11 音，能瞬间拉出电影配乐般的呼吸感。';
+      specs = [
+        { name: '抒情加九 (1-5 + 9-♭3-5)', tip: '细腻带哭腔', iv: [0, 7, 14, 15, 19] },
+        { name: '开放小十度 (1-5-♭10)', tip: '清冷宽广', iv: [0, 7, 15, 19] },
+        { name: '现代小十一 (1-5 + ♭3-11-5)', tip: '空灵质感', iv: [0, 7, 15, 17, 19] }
+      ];
+    } else if (q === 'maj7' || q === 'maj9' || q === 'maj11' || q === 'maj13' || q === 'maj7#11') {
+      knowledge = '温暖通透、带都市微甜与梦幻感（R&B / City Pop 灵魂）。把 7 音与 3 音做核心骨架，再加 9 音最显高级。';
+      specs = [
+        { name: '都市大九 (1-5 + 7-9-3)', tip: '柔和通透', iv: [0, 7, 11, 14, 16] },
+        { name: 'Drop 2 顺滑 (1-5-7-3)', tip: '声部均衡', iv: [0, 7, 11, 16] },
+        { name: '微甜大十三 (1-7 + 3-6-9)', tip: '爵士/R&B', iv: [0, 11, 16, 21, 26] }
+      ];
+    } else if (q === 'm7' || q === 'm9' || q === 'm11' || q === 'm13') {
+      knowledge = '柔和松弛、既不沉重又自带律动，是流行 6-4-5-1 与爵士 2-5-1 中最百搭的桥梁和弦。';
+      specs = [
+        { name: '经典小九 (1-5 + ♭7-9-♭3)', tip: 'R&B 必会', iv: [0, 7, 10, 14, 15] },
+        { name: '四度堆叠 (1-♭7 + ♭3-11-5)', tip: '现代清脆', iv: [0, 10, 15, 17, 19] },
+        { name: '密集壳式 (1-♭7 + ♭3-5)', tip: '左手省力', iv: [0, 10, 15, 19] }
+      ];
+    } else if (q === '7' || q === '9' || q === '11' || q === '13') {
+      knowledge = '内部藏着 3 音与 ♭7 音的三全音张力，像拉满的弓弦，天然想解决回 1 级主和弦；加 9/13 音可让张力更丝滑高级。';
+      specs = [
+        { name: '丝滑属十三 (1-♭7 + 3-13-9)', tip: '爵士/流行', iv: [0, 10, 16, 21, 26] },
+        { name: '标准属九 (1-♭7 + 9-3-5)', tip: '饱满有力', iv: [0, 10, 14, 16, 19] },
+        { name: '三全音骨架 (1 + 3-♭7)', tip: '极简实用', iv: [0, 16, 22] }
+      ];
+    } else if (q === '7sus4' || q === '9sus4' || q === 'sus4' || q === 'sus2' || q === 'maj7sus4') {
+      knowledge = '用 4 音或 2 音暂时替代 3 音，制造悬空、期待与现代漂浮感；常作为属和弦前的缓冲（如 5sus4 → 5 → 1）。';
+      specs = [
+        { name: '流行九挂四 (1-5 + ♭7-9-4)', tip: '高级悬空', iv: [0, 7, 10, 14, 17] },
+        { name: '清透挂二 (1-5 + 2-5-1)', tip: '前奏常用', iv: [0, 7, 14, 19, 24] }
+      ];
+    } else if (q === 'm7b5' || q === 'm9b5') {
+      knowledge = '暗淡、悲情且充满推动力，是小调 2-5-1（如 Bm7b5 → E7 → Am）的标志性起手和弦。';
+      specs = [
+        { name: '标准开放 (1-♭5 + ♭7-♭3)', tip: '小调 2 级', iv: [0, 6, 10, 15] },
+        { name: '加十一色彩 (1-♭7 + ♭3-♭5-11)', tip: '深邃柔和', iv: [0, 10, 15, 18, 29] }
+      ];
+    } else if (q === 'dim' || q === 'dim7') {
+      knowledge = '全由小三度对称叠成，充满戏剧悬疑感，最常用于半音经过连接（如 1 → #1dim7 → 2m7）。';
+      specs = [
+        { name: '对称开放 (1-♭5 + ♭♭7-♭3)', tip: '戏剧过渡', iv: [0, 6, 9, 15] },
+        { name: '紧凑密集 (1-♭3-♭5-♭♭7)', tip: '经典按法', iv: [0, 3, 6, 9] }
+      ];
+    } else if (q === 'mMaj7' || q === 'mMaj9') {
+      knowledge = '小三度底色叠加大七度，冷艳神秘带复古侦探片氛围，常作小调结尾和弦或下行线条过渡（m → mMaj7 → m7）。';
+      specs = [
+        { name: '冷艳小大九 (1-5 + 7-9-♭3)', tip: '电影质感', iv: [0, 7, 11, 14, 15] },
+        { name: '经典密集 (1-♭3-5-7)', tip: '清晰轮廓', iv: [0, 12, 15, 19, 23] }
+      ];
+    } else if (DOM_QUALITIES[q]) {
+      knowledge = '变化属和弦（Altered）：通过 ♭9 / ♯9 / ♭13 制造极强黑人福音与爵士张力，解决到小调或大调主和弦时极其过瘾。';
+      specs = [
+        { name: '爵士 7♭9♭13 (1-♭7 + 3-♭13-♭9)', tip: '强力解决', iv: [0, 10, 16, 20, 25] },
+        { name: '张力 7♯9 (1-♭7 + 3-♯9)', tip: '布鲁斯/放克', iv: [0, 10, 16, 15] }
+      ];
+    } else if (q === 'aug' || q === 'maj7#5') {
+      knowledge = '大三度对称扩张，带奇幻漂浮与向上牵引感，常用于 1 → 1aug → 4 或属和弦的色彩替代。';
+      specs = [
+        { name: '漂浮开放 (1-5♯ + 3-5♯)', tip: '梦幻上行', iv: [0, 8, 16, 20] },
+        { name: '大七升五 (1-3 + ♯5-7)', tip: '爵士色彩', iv: [0, 16, 20, 23] }
+      ];
+    } else {
+      knowledge = '简洁有力的和声骨架，可在左手铺根音与五度，右手按旋律线条自由叠加高音色彩。';
+      specs = [
+        { name: '开放五度 (1-5-1)', tip: '干净厚实', iv: [0, 7, 12, 19] }
+      ];
+    }
+
+    var voicings = specs.map(function (sp) {
+      var midis = makeVoicingMidis(rootPc, sp.iv);
+      var notes = midis.map(function (m) { return t[((m % 12) + 12) % 12]; });
+      return { name: sp.name, tip: sp.tip, midis: midis, notes: notes };
+    });
+
+    return { knowledge: knowledge, voicings: voicings };
+  }
+
   var API = {
     parseNotes: parseNotes,
     parseChordSymbol: parseChordSymbol,
@@ -840,6 +946,7 @@
     diatonicSeventhName: diatonicSeventhName,
     spellTable: spellTable,
     buildVoicing: buildVoicing,
+    getChordVoicings: getChordVoicings,
     TEMPLATES: TEMPLATES,
     SCALES: SCALES,
     EXTRA_LABEL: EXTRA_LABEL,
