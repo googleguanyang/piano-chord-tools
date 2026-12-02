@@ -378,60 +378,45 @@
 
   .dcard{
     background:#12161f;border:1px solid #242b3a;border-radius:12px;
-    padding:14px 15px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
-    cursor:pointer;transition:transform .1s,border-color .15s,background .15s;
-    position:relative;min-height:70px;min-width:0;
+    padding:14px 12px;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    text-align:center;cursor:pointer;transition:transform .1s,border-color .15s,background .15s;
+    position:relative;min-height:76px;min-width:0;
   }
   .dcard:hover{border-color:#354159;background:#161b26}
   .dcard:active{transform:scale(.99)}
-  .drill-stage.c-1 .dcard{align-items:center;text-align:center;min-height:260px}
-  .dcard-main{display:flex;flex-direction:column;gap:5px;width:100%;min-width:0}
-  .drill-stage.c-1 .dcard-main{align-items:center}
+  .drill-stage.c-1 .dcard{min-height:260px}
+  .dcard-main{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;min-width:0}
   .dcard-sym{
     font-family:"SF Mono",Consolas,"Segoe UI",sans-serif;
-    font-weight:750;letter-spacing:.2px;line-height:1.14;
-    font-size:32px;transition:color .15s;
-    padding-right:62px;white-space:nowrap;
+    font-weight:800;letter-spacing:.2px;line-height:1.1;
+    font-size:44px;transition:color .15s;white-space:nowrap;
   }
-  .drill-stage.c-1 .dcard-sym{font-size:64px;padding-right:0}
-  .drill-stage.c-2 .dcard-sym{font-size:44px}
-  .drill-stage.c-3 .dcard-sym,.drill-stage.c-4 .dcard-sym{font-size:34px}
-  .drill-stage.c-6 .dcard-sym{font-size:27px;padding-right:54px}
-  .drill-stage.c-8 .dcard-sym,.drill-stage.c-12 .dcard-sym{font-size:22px;padding-right:50px}
+  .drill-stage.c-1 .dcard-sym{font-size:78px}
+  .drill-stage.c-2 .dcard-sym{font-size:56px}
+  .drill-stage.c-3 .dcard-sym,.drill-stage.c-4 .dcard-sym{font-size:46px}
+  .drill-stage.c-6 .dcard-sym{font-size:38px}
+  .drill-stage.c-8 .dcard-sym,.drill-stage.c-12 .dcard-sym{font-size:32px}
 
   .dcard-notes{
-    font-family:"SF Mono",Consolas,monospace;font-size:12.5px;color:#8291a8;letter-spacing:.2px;
+    font-family:"SF Mono",Consolas,monospace;font-size:14px;color:#8fa0b8;letter-spacing:.3px;
     line-height:1.3;width:100%;
   }
-  .drill-stage.c-8 .dcard-notes,.drill-stage.c-12 .dcard-notes{font-size:11.5px;letter-spacing:0}
-  .drill-stage.c-1 .dcard-notes{font-size:17px;margin-top:6px;width:auto}
+  .drill-stage.c-8 .dcard-notes,.drill-stage.c-12 .dcard-notes{font-size:12.5px;letter-spacing:0}
+  .drill-stage.c-1 .dcard-notes{font-size:20px;margin-top:6px;width:auto}
   .dcard-right{
-    position:absolute;right:10px;top:10px;
-    display:flex;align-items:center;gap:5px;
+    position:absolute;right:8px;top:8px;
+    display:flex;align-items:center;gap:4px;
   }
-  .drill-stage.c-1 .dcard-right{right:16px;top:16px}
-  .drill-stage.c-6 .dcard-right,.drill-stage.c-8 .dcard-right,.drill-stage.c-12 .dcard-right{
-    right:7px;top:7px;gap:4px;
-  }
+  .drill-stage.c-1 .dcard-right{right:14px;top:14px}
   .dcard-lab{
-    width:27px;height:27px;padding:0;border-radius:7px;border:1px solid #283246;
-    background:#171d29;color:#93a3bf;display:inline-flex;align-items:center;justify-content:center;
-    font-size:12.5px;line-height:1;opacity:.8;
+    width:26px;height:26px;padding:0;border-radius:7px;border:1px solid #283246;
+    background:rgba(23,29,41,.85);color:#93a3bf;display:inline-flex;align-items:center;justify-content:center;
+    font-size:12.5px;line-height:1;opacity:.68;
   }
   .dcard-lab:hover{opacity:1;border-color:var(--acc);background:#22305c;color:#fff}
-  .dcard-chk{
-    width:27px;height:27px;border-radius:7px;border:1px solid #2a3346;
-    background:#181d29;color:#5a657a;display:inline-flex;align-items:center;justify-content:center;
-    font-size:12.5px;font-weight:700;flex-shrink:0;
+  .drill-stage.c-8 .dcard-lab,.drill-stage.c-12 .dcard-lab{
+    width:22px;height:22px;font-size:11px;border-radius:6px;
   }
-  .drill-stage.c-8 .dcard-lab,.drill-stage.c-8 .dcard-chk,
-  .drill-stage.c-12 .dcard-lab,.drill-stage.c-12 .dcard-chk{
-    width:23px;height:23px;font-size:11px;border-radius:6px;
-  }
-  .dcard.done{background:#0d1017;border-color:#1b202c}
-  .dcard.done .dcard-sym{color:#384454!important;text-decoration:line-through;text-decoration-thickness:2px}
-  .dcard.done .dcard-notes{color:#2e3746}
-  .dcard.done .dcard-chk{background:#182a23;border-color:#28503f;color:var(--ok)}
 
   .drill-foot{
     padding:8px 16px 10px;border-top:1px solid var(--line);flex-shrink:0;
@@ -477,23 +462,24 @@
   body.drill-fs .drill-stage{
     flex:1;min-height:0;padding:14px 16px;gap:12px;overflow-y:auto;
   }
-  body.drill-fs .dcard{min-height:0;padding:12px 16px;border-radius:14px}
+  body.drill-fs .dcard{min-height:0;padding:10px 12px;border-radius:14px}
+  body.drill-fs .dcard-right{display:none!important}
   body.drill-fs .drill-stage.c-1 .dcard{min-height:0}
-  /* 全屏超大动态字号：充分利用整屏空间看清和弦 */
-  body.drill-fs .drill-stage.c-1 .dcard-sym{font-size:clamp(76px, 18vmin, 175px)!important;padding-right:0!important}
-  body.drill-fs .drill-stage.c-1 .dcard-notes{font-size:clamp(22px, 4.2vmin, 40px)!important;margin-top:12px}
-  body.drill-fs .drill-stage.c-2 .dcard-sym{font-size:clamp(54px, 12vmin, 120px)!important}
-  body.drill-fs .drill-stage.c-2 .dcard-notes{font-size:clamp(16px, 2.8vmin, 28px)!important}
+  /* 全屏超大动态字号：零按钮干扰，100% 空间留给和弦文本 */
+  body.drill-fs .drill-stage.c-1 .dcard-sym{font-size:clamp(96px, 24vmin, 220px)!important}
+  body.drill-fs .drill-stage.c-1 .dcard-notes{font-size:clamp(26px, 5vmin, 46px)!important;margin-top:14px}
+  body.drill-fs .drill-stage.c-2 .dcard-sym{font-size:clamp(68px, 16vmin, 150px)!important}
+  body.drill-fs .drill-stage.c-2 .dcard-notes{font-size:clamp(18px, 3.2vmin, 32px)!important}
   body.drill-fs .drill-stage.c-3 .dcard-sym,
-  body.drill-fs .drill-stage.c-4 .dcard-sym{font-size:clamp(42px, 9vmin, 88px)!important}
+  body.drill-fs .drill-stage.c-4 .dcard-sym{font-size:clamp(54px, 12vmin, 115px)!important}
   body.drill-fs .drill-stage.c-3 .dcard-notes,
-  body.drill-fs .drill-stage.c-4 .dcard-notes{font-size:clamp(15px, 2.4vmin, 24px)!important}
-  body.drill-fs .drill-stage.c-6 .dcard-sym{font-size:clamp(34px, 6.8vmin, 66px)!important;padding-right:52px!important}
-  body.drill-fs .drill-stage.c-6 .dcard-notes{font-size:clamp(13px, 2vmin, 20px)!important}
+  body.drill-fs .drill-stage.c-4 .dcard-notes{font-size:clamp(16px, 2.8vmin, 26px)!important}
+  body.drill-fs .drill-stage.c-6 .dcard-sym{font-size:clamp(42px, 9vmin, 86px)!important}
+  body.drill-fs .drill-stage.c-6 .dcard-notes{font-size:clamp(14px, 2.2vmin, 22px)!important}
   body.drill-fs .drill-stage.c-8 .dcard-sym,
-  body.drill-fs .drill-stage.c-12 .dcard-sym{font-size:clamp(26px, 5vmin, 48px)!important;padding-right:48px!important}
+  body.drill-fs .drill-stage.c-12 .dcard-sym{font-size:clamp(34px, 7vmin, 66px)!important}
   body.drill-fs .drill-stage.c-8 .dcard-notes,
-  body.drill-fs .drill-stage.c-12 .dcard-notes{font-size:clamp(12px, 1.8vmin, 18px)!important}
+  body.drill-fs .drill-stage.c-12 .dcard-notes{font-size:clamp(13px, 2vmin, 20px)!important}
 
   /* ---------- 手机竖屏响应式适配 ---------- */
   @media (max-width: 760px) and (orientation: portrait){
@@ -510,13 +496,13 @@
     .drill-stage.c-6{grid-template-columns:repeat(2,1fr)}
     .drill-stage.c-8,.drill-stage.c-12{grid-template-columns:repeat(2,1fr)}
     .dcard{padding:10px 11px;min-height:54px}
-    .drill-stage.c-1 .dcard{min-height:210px}
-    .drill-stage.c-1 .dcard-sym{font-size:50px}
-    .drill-stage.c-2 .dcard-sym{font-size:36px}
-    .drill-stage.c-3 .dcard-sym,.drill-stage.c-4 .dcard-sym,.drill-stage.c-6 .dcard-sym{font-size:27px}
-    .drill-stage.c-8 .dcard-sym,.drill-stage.c-12 .dcard-sym{font-size:20px;padding-right:48px}
-    .drill-stage.c-8 .dcard-notes,.drill-stage.c-12 .dcard-notes{font-size:11px;letter-spacing:0}
-    .dcard-lab,.dcard-chk{width:23px;height:23px;font-size:11.5px}
+    .drill-stage.c-1 .dcard{min-height:220px}
+    .drill-stage.c-1 .dcard-sym{font-size:66px}
+    .drill-stage.c-2 .dcard-sym{font-size:48px}
+    .drill-stage.c-3 .dcard-sym,.drill-stage.c-4 .dcard-sym,.drill-stage.c-6 .dcard-sym{font-size:36px}
+    .drill-stage.c-8 .dcard-sym,.drill-stage.c-12 .dcard-sym{font-size:28px}
+    .drill-stage.c-8 .dcard-notes,.drill-stage.c-12 .dcard-notes{font-size:12px;letter-spacing:0}
+    .dcard-lab{width:22px;height:22px;font-size:11px}
     .bpm-slider{width:80px}
   }
 
@@ -557,18 +543,18 @@
     .drill-stage.c-8{grid-template-columns:repeat(4,1fr)}
     .drill-stage.c-12{grid-template-columns:repeat(4,1fr);gap:6px}
 
-    .dcard{min-height:0;padding:6px 10px;border-radius:9px}
+    .dcard{min-height:0;padding:6px 8px;border-radius:9px}
     .drill-stage.c-1 .dcard{min-height:0}
-    .drill-stage.c-1 .dcard-sym{font-size:48px}
-    .drill-stage.c-2 .dcard-sym{font-size:36px}
-    .drill-stage.c-3 .dcard-sym,.drill-stage.c-4 .dcard-sym{font-size:28px}
-    .drill-stage.c-6 .dcard-sym{font-size:24px}
-    .drill-stage.c-8 .dcard-sym{font-size:21px}
-    .drill-stage.c-12 .dcard-sym{font-size:18.5px}
-    .dcard-notes{font-size:11px;letter-spacing:0}
-    .drill-stage.c-12 .dcard-notes{font-size:10.5px;letter-spacing:0}
-    .dcard-lab,.dcard-chk{width:22px;height:22px;font-size:11px;border-radius:5px}
-    .dcard-right{right:6px;top:6px;gap:3px}
+    .drill-stage.c-1 .dcard-sym{font-size:64px}
+    .drill-stage.c-2 .dcard-sym{font-size:48px}
+    .drill-stage.c-3 .dcard-sym,.drill-stage.c-4 .dcard-sym{font-size:38px}
+    .drill-stage.c-6 .dcard-sym{font-size:32px}
+    .drill-stage.c-8 .dcard-sym{font-size:28px}
+    .drill-stage.c-12 .dcard-sym{font-size:24px}
+    .dcard-notes{font-size:12px;letter-spacing:0}
+    .drill-stage.c-12 .dcard-notes{font-size:11px;letter-spacing:0}
+    .dcard-lab{width:20px;height:20px;font-size:10.5px;border-radius:5px}
+    .dcard-right{right:5px;top:5px}
   }
 </style>
 </head>
@@ -1215,14 +1201,27 @@
         '<span class="kbd-hint">空格重播</span>' +
         '<button id="playBlockBtn" class="sm primary">▶ 柱式齐奏</button>' +
         '<button id="playArpBtn" class="sm">≋ 长琶音</button>' +
+        '<button id="transDownBtn" class="sm" title="整体降半音移调">♭ -1</button>' +
+        '<button id="transUpBtn" class="sm" title="整体升半音移调">♯ +1</button>' +
         '<button id="invertBtn" class="sm" title="将最低音翻高八度，快速试听不同转位">↻ 转位</button>' +
         '<button id="clearBtn" class="btn-clear">✕ 清空</button>' +
       '</div>';
 
     el('playBlockBtn').onclick = function () { playChord(sortedMidis(), 'block'); };
     el('playArpBtn').onclick   = function () { playChord(sortedMidis(), 'arp'); };
+    el('transDownBtn').onclick = function () { transposeCurrent(-1); };
+    el('transUpBtn').onclick   = function () { transposeCurrent(1); };
     el('invertBtn').onclick    = invertCurrent;
     el('clearBtn').onclick     = clearAll;
+  }
+
+  function transposeCurrent(delta) {
+    var ms = sortedMidis();
+    if (!ms.length) return;
+    var shifted = ms.map(function (m) { return m + delta; });
+    if (shifted[0] < MIN_MIDI || shifted[shifted.length - 1] > MAX_MIDI) return;
+    spellOverride = null;
+    setHeldMidis(shifted, 'arp');
   }
 
   function invertCurrent() {
@@ -1811,9 +1810,8 @@
     var html = '';
     for (var i = 0; i < currentBatch.length; i++) {
       var c = currentBatch[i];
-      var done = !!checkedRows[i];
       html +=
-        '<div class="dcard' + (done ? ' done' : '') + '" data-didx="' + i + '">' +
+        '<div class="dcard" data-didx="' + i + '">' +
           '<div class="dcard-main">' +
             '<div class="dcard-sym" style="color:' + c.color + '">' + esc(c.name) + '</div>' +
             (drillCfg.showNotes
@@ -1822,7 +1820,6 @@
           '</div>' +
           '<div class="dcard-right">' +
             '<button class="dcard-lab" data-dlab="' + i + '" title="在和弦实验室查看键盘按法">🎹</button>' +
-            '<span class="dcard-chk" data-dchk="' + i + '" title="标记已练">✓</span>' +
           '</div>' +
         '</div>';
     }
@@ -1831,11 +1828,11 @@
     var pcs = CD.getRootPcs(drillCfg.rootMode, drillCfg.rootList);
     drillSpaceInfo.textContent = '牌池 ' + (pcs.length * drillCfg.types.length) + ' 组 · ' + formatSec(drillCfg.interval);
     if (drillCfg.soundMode === 'auto' && drillCfg.count > 1) {
-      drillFootHint.textContent = '提示：换批自动发声仅同屏 1 个和弦时生效，当前多卡请单击卡片试听 · 点 ✓ 打卡 · 点 🎹 看按法';
+      drillFootHint.textContent = '提示：换批自动发声仅同屏 1 个和弦时生效，当前多卡请单击卡片试听 · 点 🎹 看按法';
     } else if (drillCfg.soundMode === 'mute') {
-      drillFootHint.textContent = '单击卡片打卡已练 · 点 🎹 跳到实验室查看按法 · 按 F 一键全屏';
+      drillFootHint.textContent = '点 🎹 跳到实验室查看按法 · 按 F 一键全屏看谱';
     } else {
-      drillFootHint.textContent = '单击卡片电钢试听 · 点 ✓ 打卡 · 点 🎹 看按法 · 按 F 一键全屏';
+      drillFootHint.textContent = '单击卡片电钢试听 · 点 🎹 看按法 · 按 F 一键全屏看谱';
     }
   }
 
@@ -1963,17 +1960,13 @@
       return;
     }
 
-    var chk = e.target.closest ? e.target.closest('[data-dchk]') : null;
     var card = e.target.closest ? e.target.closest('[data-didx]') : null;
     if (!card) return;
     var idx = parseInt(card.getAttribute('data-didx'), 10);
     var chord = currentBatch[idx];
     if (!chord) return;
 
-    if (chk || drillCfg.soundMode === 'mute') {
-      checkedRows[idx] = !checkedRows[idx];
-      card.classList.toggle('done', !!checkedRows[idx]);
-    } else {
+    if (drillCfg.soundMode !== 'mute') {
       playChordForced(chord.midis, 'arp');
     }
   });
