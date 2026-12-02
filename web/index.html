@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" translate="no" class="notranslate">
 <head>
 <meta charset="UTF-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1117">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,47 +18,67 @@
     --t:#6b8cff; --s:#ffb454; --d:#ff7a7a;
     --safe-top:env(safe-area-inset-top, 0px);
     --safe-bot:env(safe-area-inset-bottom, 0px);
+    --safe-left:env(safe-area-inset-left, 0px);
+    --safe-right:env(safe-area-inset-right, 0px);
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html,body{background:var(--bg);color:var(--fg);touch-action:manipulation}
   body{
-    min-height:100vh;
+    min-height:100vh;min-height:100dvh;
     font-family:-apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;
-    font-size:14.5px; line-height:1.58;
-    padding:calc(14px + var(--safe-top)) 18px calc(40px + var(--safe-bot));
+    font-size:14.5px; line-height:1.56;
+    padding:calc(14px + var(--safe-top)) calc(18px + var(--safe-right)) calc(36px + var(--safe-bot)) calc(18px + var(--safe-left));
     -webkit-font-smoothing:antialiased;
   }
   .wrap{max-width:1260px;margin:0 auto}
 
   /* ---------- 顶部导航与工具条 ---------- */
   .app-bar{
-    display:flex;align-items:center;flex-wrap:wrap;gap:10px;
+    display:flex;align-items:center;flex-wrap:wrap;gap:8px;
     background:var(--panel);border:1px solid var(--line);border-radius:12px;
-    padding:9px 14px;margin-bottom:13px;
+    padding:8px 12px;margin-bottom:13px;
   }
-  .brand{font-size:16px;font-weight:700;letter-spacing:.4px;display:flex;align-items:center;gap:7px}
+  .brand{font-size:15.5px;font-weight:700;letter-spacing:.3px;display:flex;align-items:center;gap:6px;white-space:nowrap}
   .brand-dot{width:9px;height:9px;border-radius:3px;background:linear-gradient(135deg,#7da0ff,#ffb454)}
   .brand span{color:var(--acc)}
   .mode-tabs{
     display:inline-flex;background:#11141c;border:1px solid var(--line);
-    border-radius:9px;padding:3px;gap:3px;margin-left:6px;
+    border-radius:9px;padding:3px;gap:3px;margin-left:2px;
   }
   .mode-tab{
     border:none;background:transparent;color:var(--dim);
-    padding:5px 13px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;
-    transition:.15s;
+    padding:5px 11px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;
+    transition:.15s;white-space:nowrap;
   }
   .mode-tab:hover{color:var(--fg);background:transparent}
   .mode-tab.active{background:#22305c;color:#dce6ff;box-shadow:0 2px 8px rgba(0,0,0,.28)}
-  .sep{width:1px;height:20px;background:var(--line)}
+  .sep{width:1px;height:18px;background:var(--line)}
   .spacer{flex:1}
+
+  /* 参考调性组合控件 */
+  .key-group{
+    display:inline-flex;align-items:center;gap:5px;
+    background:#12151e;border:1px solid var(--line);border-radius:9px;
+    padding:3px 8px 3px 9px;
+  }
+  .key-lbl{font-size:12px;font-weight:600;color:#b8c2d8;white-space:nowrap}
+  .key-group select{
+    border:none;background:var(--panel2);padding:4px 6px;font-size:12.5px;border-radius:6px;
+  }
+  .key-tip{
+    font-size:11px;color:var(--dim2);white-space:nowrap;
+    border-left:1px solid var(--line);padding-left:6px;margin-left:1px;
+  }
+  @media (max-width: 1180px){
+    .key-tip{display:none}
+  }
 
   /* 手机底部固定切换栏 */
   .mobile-nav{
     display:none;position:fixed;left:0;right:0;bottom:0;z-index:50;
     background:rgba(18,21,29,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
     border-top:1px solid var(--line);
-    padding:6px 12px calc(6px + var(--safe-bot));
+    padding:6px calc(12px + var(--safe-right)) calc(6px + var(--safe-bot)) calc(12px + var(--safe-left));
     gap:8px;
   }
   .mobile-nav button{
@@ -76,7 +97,7 @@
   button{
     background:var(--panel2);color:var(--fg);border:1px solid var(--line);
     border-radius:8px;padding:6px 13px;font-size:13px;cursor:pointer;
-    font-family:inherit;transition:.14s;touch-action:manipulation;
+    font-family:inherit;transition:.14s;touch-action:manipulation;white-space:nowrap;
   }
   button:hover{background:#252b39;border-color:#3a4358}
   button:disabled{opacity:.42;cursor:not-allowed}
@@ -97,15 +118,21 @@
   .lab-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
   .pianowrap{
     background:var(--panel);border:1px solid var(--line);border-radius:12px;
-    padding:12px 14px 11px;margin-bottom:13px;
+    padding:12px 14px 12px;margin-bottom:13px;
   }
   .piano-head{
     display:flex;align-items:center;justify-content:space-between;gap:8px;
     margin-bottom:9px;flex-wrap:wrap;font-size:12px;color:var(--dim);
   }
+  .piano-head-left{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .key-legend{display:inline-flex;align-items:center;gap:10px;font-size:11.5px;color:var(--dim2)}
+  .key-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+  .lg-root{background:#f5a623}
+  .lg-tone{background:#5d8bff}
+
   .oct-bar{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
   .oct-jump{display:none;gap:4px}
-  .piano-wrap.wide-mode .oct-jump{display:inline-flex}
+  .pianowrap.wide-mode .oct-jump{display:inline-flex}
   .piano-scroll{
     width:100%;overflow-x:auto;overflow-y:hidden;
     -webkit-overflow-scrolling:touch;scroll-behavior:smooth;
@@ -113,27 +140,34 @@
   }
   .piano-scroll::-webkit-scrollbar{height:5px}
   .piano-scroll::-webkit-scrollbar-thumb{background:#2e3648;border-radius:4px}
-  .piano{position:relative;height:184px;width:100%;user-select:none;-webkit-user-select:none;touch-action:pan-x manipulation}
-  .pianowrap.wide-mode .piano{width:940px;height:176px}
+  .piano{position:relative;height:180px;width:100%;user-select:none;-webkit-user-select:none;touch-action:pan-x manipulation}
+  .pianowrap.wide-mode .piano{width:940px;height:172px}
 
+  /* 极简琴键：默认仅 C2-C6 显示八度锚点，按下才显示音名 */
   .wkey{
     position:absolute;top:0;bottom:0;
-    background:linear-gradient(#ffffff,#e9ebf0);
+    background:linear-gradient(#ffffff,#eaedf2);
     border:1px solid #b9bec9;border-top:none;border-radius:0 0 5px 5px;
     cursor:pointer;transition:background .07s;
   }
-  .wkey:hover{background:linear-gradient(#ffffff,#dfe3ec)}
-  .wkey span{
-    position:absolute;bottom:8px;left:0;right:0;text-align:center;
-    font-size:10px;color:#8b93a7;font-family:"SF Mono",Consolas,monospace;
-    pointer-events:none;
+  .wkey:hover{background:linear-gradient(#ffffff,#dfe4ee)}
+  .wkey .klbl{
+    position:absolute;bottom:7px;left:0;right:0;text-align:center;
+    font-size:10.5px;color:#7a8599;font-family:"SF Mono",Consolas,monospace;
+    pointer-events:none;opacity:0;transition:opacity .08s;
   }
-  .wkey.cmark span{color:#526180;font-weight:700}
+  .wkey.cmark .klbl{opacity:.72;font-weight:600;font-size:10px}
   .wkey.on{
-    background:linear-gradient(#a8c0ff,#5d8bff);
-    border-color:#4a7ae0;box-shadow:inset 0 -8px 18px rgba(40,80,220,.35);
+    background:linear-gradient(#b4c8ff,#5d8bff);
+    border-color:#4875e0;box-shadow:inset 0 -8px 16px rgba(35,75,215,.32);
   }
-  .wkey.on span{color:#0f1117;font-weight:700}
+  .wkey.on .klbl{opacity:1;color:#0f131d;font-weight:750;font-size:11px}
+  .wkey.on.is-root{
+    background:linear-gradient(#ffe3a3,#f5a623);
+    border-color:#d48806;box-shadow:inset 0 -8px 16px rgba(180,105,0,.32);
+  }
+  .wkey.on.is-root .klbl{color:#1f1300}
+
   .bkey{
     position:absolute;top:0;height:61%;
     background:linear-gradient(#31374a,#0d1016);
@@ -141,16 +175,21 @@
     cursor:pointer;z-index:2;transition:background .07s;
   }
   .bkey:hover{background:linear-gradient(#3d465e,#141820)}
-  .bkey span{
+  .bkey .klbl{
     position:absolute;bottom:6px;left:0;right:0;text-align:center;
-    font-size:8.5px;color:#b8c0d2;font-family:"SF Mono",Consolas,monospace;
-    pointer-events:none;overflow:hidden;white-space:nowrap;
+    font-size:9.5px;color:#eef3ff;font-family:"SF Mono",Consolas,monospace;
+    pointer-events:none;overflow:hidden;white-space:nowrap;opacity:0;transition:opacity .08s;
   }
   .bkey.on{
     background:linear-gradient(#6b8cff,#2f52c4);
-    border-color:#8ba5ff;box-shadow:0 0 14px rgba(107,140,255,.45);
+    border-color:#8ba5ff;box-shadow:0 0 12px rgba(107,140,255,.45);
   }
-  .bkey.on span{color:#eaf0ff;font-weight:700}
+  .bkey.on .klbl{opacity:1;font-weight:700}
+  .bkey.on.is-root{
+    background:linear-gradient(#ffb84d,#c97300);
+    border-color:#ffd280;box-shadow:0 0 12px rgba(245,166,35,.48);
+  }
+  .bkey.on.is-root .klbl{color:#1b1000}
 
   .selline{
     display:flex;align-items:center;gap:8px;flex-wrap:wrap;
@@ -158,70 +197,80 @@
     font-size:13.5px;color:var(--dim);min-height:32px;
   }
   .selline b{color:var(--fg);font-family:"SF Mono",Consolas,monospace;letter-spacing:.5px}
-  .selline .none{color:var(--dim2)}
+  .selline .none{color:var(--dim2);font-size:13px}
   .sel-actions{display:flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap}
   .kbd-hint{font-size:11.5px;color:var(--dim2);margin-right:4px}
 
+  /* 反查和弦 / 音符输入栏 */
+  .lookup-bar{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    margin-top:9px;padding-top:9px;border-top:1px dashed #232938;
+  }
+  .lookup-lbl{font-size:12.5px;color:var(--dim);font-weight:600;white-space:nowrap}
+  .lookup-input{
+    flex:1;min-width:180px;background:#0c0f16;border:1px solid var(--line);border-radius:8px;
+    padding:6px 11px;color:var(--fg);font-size:13.5px;letter-spacing:.4px;
+    font-family:"SF Mono",Consolas,monospace;outline:none;
+  }
+  .lookup-input:focus{border-color:var(--acc)}
+  .lookup-msg{font-size:12px;color:var(--d)}
+
+  /* 和弦识别卡片 */
   .card{
     background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--line);
-    border-radius:12px;padding:14px 16px;margin-bottom:11px;
+    border-radius:12px;padding:13px 16px;margin-bottom:10px;
   }
   .card.primary{border-left-color:var(--acc)}
-  .card-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px}
+  .card-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
   .cname{
-    font-size:26px;font-weight:650;letter-spacing:.5px;
+    font-size:26px;font-weight:700;letter-spacing:.4px;
     font-family:"SF Mono",Consolas,monospace;line-height:1.15;
   }
   .card.primary .cname{color:var(--acc)}
   .badge{
-    font-size:11.5px;padding:1px 9px;border-radius:999px;
+    font-size:11.5px;padding:2px 9px;border-radius:999px;
     background:var(--panel2);color:var(--dim);border:1px solid var(--line);
   }
   .badge.inv{color:var(--acc2);border-color:#45361d;background:#241d12}
   .badge.sec{color:var(--acc2);border-color:#5a4520;background:#282012}
   .badge.bor{color:var(--purp);border-color:#483666;background:#20182e}
   .badge.out{color:var(--d);border-color:#4a2626;background:#241414}
-  .conf{margin-left:auto;font-size:12px;color:var(--dim2)}
-
-  .roles{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-  .role{
-    display:inline-flex;align-items:center;gap:5px;
-    background:var(--panel2);border:1px solid var(--line);
-    border-radius:6px;padding:2px 9px;
-    font-family:"SF Mono",Consolas,monospace;font-size:12.5px;color:#c8cfe0;
+  .conf{margin-left:auto;font-size:12px;color:var(--dim2);white-space:nowrap}
+  .conf.best{
+    background:#152c23;border:1px solid #285a45;color:var(--ok);
+    padding:2px 10px;border-radius:999px;font-weight:650;font-size:12px;
   }
-  .role i{font-style:normal;color:var(--acc);font-size:11px;font-weight:700}
-  .role.root{border-color:#2f4a80;background:#16213a}
-  .role.root i{color:#9dbcff;font-size:12px}
-  .role.extra{border-color:#5a4520;background:#241d12}
-  .role.extra i{color:var(--acc2)}
-  .role.extra::after{content:"张力";font-size:9px;color:#7a6432;margin-left:2px}
-  .role.bass{border-color:#45361d;background:#211b12}
-  .role.bass i{color:var(--acc2)}
 
-  .tones{color:var(--dim);font-size:13px;margin-top:9px;letter-spacing:.4px}
-  .tones b{color:#c8cfe0;font-weight:500;letter-spacing:1px;font-family:"SF Mono",Consolas,monospace}
-  .miss{color:var(--dim2);font-size:12px;margin-left:6px}
+  .tones{color:var(--dim);font-size:13.5px;margin-top:8px;letter-spacing:.3px;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+  .tones b{color:#dce3f2;font-weight:600;letter-spacing:.8px;font-family:"SF Mono",Consolas,monospace}
+  .extra-pill{font-size:11.5px;color:var(--acc2);background:#241d12;border:1px solid #45361d;padding:0 7px;border-radius:5px}
+  .miss{color:var(--dim2);font-size:12px}
 
-  .harm{margin-top:11px;padding-top:11px;border-top:1px dashed var(--line);font-size:13.8px}
-  .rn{
-    font-family:"SF Mono",Consolas,monospace;font-weight:700;
-    font-size:15px;color:var(--acc);margin-right:3px;
+  .harm{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13.5px}
+  .harm-line{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+  .harm-ctx{font-size:12px;color:var(--dim2)}
+  .deg-badge{
+    font-family:"SF Mono",Consolas,monospace;font-weight:750;
+    font-size:14.5px;color:#dce6ff;background:#1d294a;border:1px solid #324880;
+    padding:1px 8px;border-radius:6px;line-height:1.35;
   }
-  .fn{font-size:11.5px;padding:1px 7px;border-radius:4px;margin-left:5px;font-weight:600}
+  .deg-badge sup{font-size:10.5px;margin-left:1px;font-weight:700;color:#9ec0ff}
+  .fn{font-size:11.5px;padding:1px 7px;border-radius:5px;font-weight:600}
   .fn.T{background:#16213a;color:var(--t)}
   .fn.S{background:#3a2c14;color:var(--s)}
   .fn.D{background:#3a1a1a;color:var(--d)}
-  .desc{color:var(--dim);font-size:13px;margin-top:4px}
-  .nxt{margin-top:9px;font-size:13px;color:var(--dim);display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+  .desc{color:var(--dim);font-size:12.8px;margin-top:4px}
+
+  .nxt{margin-top:9px;font-size:12.8px;color:var(--dim);display:flex;align-items:center;flex-wrap:wrap;gap:6px}
   .nxt .ch{
-    display:inline-flex;align-items:baseline;gap:4px;
+    display:inline-flex;align-items:baseline;gap:5px;
     font-family:"SF Mono",Consolas,monospace;
     background:var(--panel2);border:1px solid var(--line);border-radius:6px;
     padding:4px 10px;color:var(--fg);cursor:pointer;transition:.14s;
   }
   .nxt .ch:hover{background:#22305c;border-color:var(--acc);color:#fff}
   .nxt .ch small{color:var(--dim);font-size:11px}
+  .nxt .ch small sup{font-size:9.5px}
   .seg{
     display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;
     margin-left:2px;
@@ -232,69 +281,60 @@
   .seg button.on{background:#22305c;color:#c3d3ff}
 
   .empty,.warnbox{
-    border-radius:10px;padding:11px 15px;font-size:13.5px;margin-bottom:12px;
+    border-radius:10px;padding:12px 15px;font-size:13.5px;margin-bottom:12px;
   }
   .empty{background:var(--panel);border:1px dashed var(--line);color:var(--dim)}
   .warnbox{background:#241d12;border:1px solid #45361d;color:var(--acc2)}
 
-  .hist{
-    background:var(--panel);border:1px solid var(--line);border-radius:12px;
-    padding:12px 15px;margin-top:13px;
-  }
-  .hist-head{display:flex;align-items:center;gap:8px;margin-bottom:9px;flex-wrap:wrap}
-  .hist .lbl{font-size:12.5px;color:var(--dim);letter-spacing:.4px;font-weight:600}
-  .hist-actions{display:flex;align-items:center;gap:6px;margin-left:auto}
-  .chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:30px}
-  .chip{
-    display:inline-flex;align-items:center;gap:5px;
-    background:var(--panel2);border:1px solid var(--line);border-radius:7px;
-    padding:4px 8px 4px 10px;font-family:"SF Mono",Consolas,monospace;font-size:13.5px;
-    cursor:pointer;transition:.14s;
-  }
-  .chip:hover{border-color:var(--acc);background:#202840}
-  .chip.playing{border-color:var(--ok);background:#163026;box-shadow:0 0 10px rgba(76,195,138,.25)}
-  .chip small{color:var(--dim);font-size:11.5px}
-  .chip .del{color:var(--dim2);font-size:14px;line-height:1;padding:0 3px;margin-left:2px;border-radius:3px}
-  .chip .del:hover{color:var(--d);background:rgba(255,122,122,.14)}
-  .arrow{color:var(--dim2);font-size:12px;margin:0 1px}
-  .proghit{margin-top:9px;font-size:13px;color:var(--ok)}
-  .proghit b{font-family:"SF Mono",Consolas,monospace}
-
-  details{margin-top:13px}
-  summary{cursor:pointer;color:var(--dim);font-size:13px;outline:none}
-  summary:hover{color:var(--fg)}
-  .textrow{display:flex;gap:9px;margin-top:9px}
-  .textrow input{
-    flex:1;background:#0b0d12;border:1px solid var(--line);border-radius:8px;
-    padding:9px 12px;color:var(--fg);font-size:15px;letter-spacing:1px;
-    font-family:"SF Mono",Consolas,monospace;outline:none;
-  }
-  .textrow input:focus{border-color:var(--acc)}
-
   /* ---------- 视图 2：随机和弦练琴（谱架视奏器） ---------- */
   .drill-box{
     background:var(--panel);border:1px solid var(--line);border-radius:14px;
-    overflow:hidden;position:relative;
+    overflow:hidden;position:relative;display:flex;flex-direction:column;
   }
-  .drill-prog-track{height:3px;background:#11151d;width:100%}
+  .drill-prog-track{height:3px;background:#11151d;width:100%;flex-shrink:0}
   .drill-prog-fill{height:100%;width:0%;background:#3c6391;transition:background .2s}
   .drill-prog-fill.paused{background:#e3b341;width:100%!important}
 
   .drill-bar{
-    display:flex;align-items:center;flex-wrap:wrap;gap:8px;
-    padding:11px 15px;border-bottom:1px solid var(--line);background:#141821;
+    display:flex;align-items:center;flex-wrap:wrap;gap:7px;
+    padding:10px 14px;border-bottom:1px solid var(--line);background:#141821;flex-shrink:0;
   }
   .wake-pill{
     font-size:11.5px;color:var(--ok);background:#152922;border:1px solid #244b3c;
-    padding:3px 9px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;
+    padding:3px 9px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
   }
-  .drill-meta{font-size:12px;color:var(--dim)}
+  .drill-meta{font-size:12px;color:var(--dim);white-space:nowrap}
+
+  /* 简易节拍器控制条 */
+  .metro-panel{
+    display:none;align-items:center;flex-wrap:wrap;gap:9px;
+    padding:9px 14px;background:#111621;border-bottom:1px solid var(--line);flex-shrink:0;
+  }
+  .metro-panel.open{display:flex}
+  .metro-dots{display:inline-flex;align-items:center;gap:5px;padding:0 4px}
+  .mdot{
+    width:9px;height:9px;border-radius:50%;background:#262d3d;border:1px solid #353e54;
+    transition:transform .06s,background .06s;
+  }
+  .mdot.hit{background:var(--acc);border-color:#9bb3ff;transform:scale(1.28);box-shadow:0 0 8px rgba(107,140,255,.7)}
+  .mdot.hit.accent{background:var(--ok);border-color:#8af0be;box-shadow:0 0 9px rgba(76,195,138,.8)}
+  .bpm-box{
+    display:inline-flex;align-items:center;gap:5px;
+    background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:2px 6px;
+  }
+  .bpm-val{
+    font-family:"SF Mono",Consolas,monospace;font-size:14px;font-weight:750;
+    color:#e4ecff;min-width:64px;text-align:center;
+  }
+  .bpm-slider{width:105px;accent-color:var(--acc);cursor:pointer}
+  .metro-presets{display:inline-flex;gap:4px;flex-wrap:wrap}
 
   .drill-settings{
-    display:none;padding:14px 16px;background:#12161f;border-bottom:1px solid var(--line);
+    display:none;padding:13px 16px;background:#12161f;border-bottom:1px solid var(--line);
+    max-height:58vh;overflow-y:auto;flex-shrink:0;
   }
   .drill-settings.open{display:block}
-  .ds-sec{margin-bottom:12px}
+  .ds-sec{margin-bottom:11px}
   .ds-sec:last-child{margin-bottom:0}
   .ds-lbl{font-size:12px;color:var(--dim);margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .ds-chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -310,46 +350,68 @@
   }
 
   .drill-stage{
-    display:grid;gap:10px;padding:16px;min-height:360px;
-    align-content:stretch;user-select:none;-webkit-user-select:none;
+    display:grid;gap:10px;padding:16px;min-height:340px;
+    align-content:stretch;grid-auto-rows:1fr;
+    user-select:none;-webkit-user-select:none;flex:1;
   }
-  .drill-stage.c-1{grid-template-columns:1fr;min-height:340px}
-  .drill-stage.c-2,.drill-stage.c-3,.drill-stage.c-4{grid-template-columns:1fr}
-  .drill-stage.c-6{grid-template-columns:repeat(2,1fr)}
-  .drill-stage.c-8{grid-template-columns:repeat(2,1fr)}
-  .drill-stage.c-12{grid-template-columns:repeat(3,1fr)}
+  .drill-stage.c-1{grid-template-columns:1fr;min-height:320px}
+  .drill-stage.c-2,.drill-stage.c-3,.drill-stage.c-4{grid-template-columns:repeat(2,1fr)}
+  .drill-stage.c-3{grid-template-columns:repeat(3,1fr)}
+  .drill-stage.c-6{grid-template-columns:repeat(3,1fr)}
+  .drill-stage.c-8{grid-template-columns:repeat(4,1fr)}
+  .drill-stage.c-12{grid-template-columns:repeat(4,1fr)}
 
   .dcard{
     background:#12161f;border:1px solid #242b3a;border-radius:12px;
-    padding:14px 16px;display:flex;align-items:center;justify-content:space-between;
+    padding:14px 15px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
     cursor:pointer;transition:transform .1s,border-color .15s,background .15s;
-    position:relative;min-height:68px;
+    position:relative;min-height:70px;min-width:0;
   }
   .dcard:hover{border-color:#354159;background:#161b26}
   .dcard:active{transform:scale(.99)}
-  .drill-stage.c-1 .dcard{justify-content:center;text-align:center;min-height:290px}
-  .dcard-main{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .drill-stage.c-1 .dcard{align-items:center;text-align:center;min-height:260px}
+  .dcard-main{display:flex;flex-direction:column;gap:5px;width:100%;min-width:0}
   .drill-stage.c-1 .dcard-main{align-items:center}
   .dcard-sym{
     font-family:"SF Mono",Consolas,"Segoe UI",sans-serif;
-    font-weight:750;letter-spacing:.5px;line-height:1.12;
+    font-weight:750;letter-spacing:.2px;line-height:1.14;
     font-size:32px;transition:color .15s;
+    padding-right:62px;white-space:nowrap;
   }
-  .drill-stage.c-1 .dcard-sym{font-size:64px}
+  .drill-stage.c-1 .dcard-sym{font-size:64px;padding-right:0}
   .drill-stage.c-2 .dcard-sym{font-size:44px}
-  .drill-stage.c-3 .dcard-sym,.drill-stage.c-4 .dcard-sym{font-size:36px}
-  .drill-stage.c-8 .dcard-sym,.drill-stage.c-12 .dcard-sym{font-size:26px}
+  .drill-stage.c-3 .dcard-sym,.drill-stage.c-4 .dcard-sym{font-size:34px}
+  .drill-stage.c-6 .dcard-sym{font-size:27px;padding-right:54px}
+  .drill-stage.c-8 .dcard-sym,.drill-stage.c-12 .dcard-sym{font-size:22px;padding-right:50px}
 
   .dcard-notes{
-    font-family:"SF Mono",Consolas,monospace;font-size:13px;color:#78869c;letter-spacing:.8px;
+    font-family:"SF Mono",Consolas,monospace;font-size:12.5px;color:#8291a8;letter-spacing:.2px;
+    line-height:1.3;width:100%;
   }
-  .drill-stage.c-1 .dcard-notes{font-size:17px;margin-top:6px}
-  .dcard-right{display:flex;align-items:center;gap:8px;margin-left:10px}
-  .drill-stage.c-1 .dcard-right{position:absolute;right:18px;top:18px}
+  .drill-stage.c-8 .dcard-notes,.drill-stage.c-12 .dcard-notes{font-size:11.5px;letter-spacing:0}
+  .drill-stage.c-1 .dcard-notes{font-size:17px;margin-top:6px;width:auto}
+  .dcard-right{
+    position:absolute;right:10px;top:10px;
+    display:flex;align-items:center;gap:5px;
+  }
+  .drill-stage.c-1 .dcard-right{right:16px;top:16px}
+  .drill-stage.c-6 .dcard-right,.drill-stage.c-8 .dcard-right,.drill-stage.c-12 .dcard-right{
+    right:7px;top:7px;gap:4px;
+  }
+  .dcard-lab{
+    width:27px;height:27px;padding:0;border-radius:7px;border:1px solid #283246;
+    background:#171d29;color:#93a3bf;display:inline-flex;align-items:center;justify-content:center;
+    font-size:12.5px;line-height:1;opacity:.8;
+  }
+  .dcard-lab:hover{opacity:1;border-color:var(--acc);background:#22305c;color:#fff}
   .dcard-chk{
-    width:28px;height:28px;border-radius:7px;border:1px solid #2a3346;
+    width:27px;height:27px;border-radius:7px;border:1px solid #2a3346;
     background:#181d29;color:#5a657a;display:inline-flex;align-items:center;justify-content:center;
-    font-size:13px;font-weight:700;flex-shrink:0;
+    font-size:12.5px;font-weight:700;flex-shrink:0;
+  }
+  .drill-stage.c-8 .dcard-lab,.drill-stage.c-8 .dcard-chk,
+  .drill-stage.c-12 .dcard-lab,.drill-stage.c-12 .dcard-chk{
+    width:23px;height:23px;font-size:11px;border-radius:6px;
   }
   .dcard.done{background:#0d1017;border-color:#1b202c}
   .dcard.done .dcard-sym{color:#384454!important;text-decoration:line-through;text-decoration-thickness:2px}
@@ -357,30 +419,108 @@
   .dcard.done .dcard-chk{background:#182a23;border-color:#28503f;color:var(--ok)}
 
   .drill-foot{
-    padding:9px 16px 12px;border-top:1px solid var(--line);
+    padding:8px 16px 10px;border-top:1px solid var(--line);flex-shrink:0;
     font-size:12px;color:var(--dim2);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;
   }
 
-  /* ---------- 手机端响应式适配 ---------- */
-  @media (max-width: 760px){
-    body{padding:calc(10px + var(--safe-top)) 11px calc(74px + var(--safe-bot))}
+  /* ---------- 沉浸全屏模式（手机/平板/桌面通用） ---------- */
+  body.drill-fs{
+    padding:0!important;height:100vh;height:100dvh;overflow:hidden;
+  }
+  body.drill-fs .wrap{
+    max-width:none;height:100vh;height:100dvh;display:flex;flex-direction:column;
+  }
+  body.drill-fs .app-bar,
+  body.drill-fs .mobile-nav,
+  body.drill-fs .drill-foot{display:none!important}
+  body.drill-fs #viewDrill{
+    display:flex!important;flex-direction:column;flex:1;min-height:0;
+  }
+  body.drill-fs .drill-box{
+    flex:1;min-height:0;border:none;border-radius:0;
+    padding:var(--safe-top) var(--safe-right) var(--safe-bot) var(--safe-left);
+  }
+  body.drill-fs .drill-bar{padding:7px 12px;gap:6px}
+  body.drill-fs .drill-stage{
+    flex:1;min-height:0;padding:10px 12px;gap:8px;overflow-y:auto;
+  }
+  body.drill-fs .dcard{min-height:0;padding:8px 12px}
+  body.drill-fs .drill-stage.c-1 .dcard{min-height:0}
+
+  /* ---------- 手机竖屏响应式适配 ---------- */
+  @media (max-width: 760px) and (orientation: portrait){
+    body{padding:calc(9px + var(--safe-top)) calc(10px + var(--safe-right)) calc(70px + var(--safe-bot)) calc(10px + var(--safe-left))}
     .mode-tabs{display:none}
     .mobile-nav{display:flex}
-    .kbd-hint{display:none}
-    .app-bar{padding:8px 11px;gap:7px}
+    .kbd-hint,.key-tip{display:none}
+    .app-bar{padding:8px 10px;gap:7px;margin-bottom:10px}
     .brand{font-size:15px}
     .pianowrap{padding:10px 10px 9px}
     .cname{font-size:23px}
-    .drill-stage{padding:11px;gap:8px;min-height:0}
-    .drill-stage.c-6{grid-template-columns:1fr}
+    .drill-stage{padding:10px;gap:8px;min-height:0}
+    .drill-stage.c-2,.drill-stage.c-3,.drill-stage.c-4{grid-template-columns:1fr}
+    .drill-stage.c-6{grid-template-columns:repeat(2,1fr)}
     .drill-stage.c-8,.drill-stage.c-12{grid-template-columns:repeat(2,1fr)}
-    .dcard{padding:10px 12px;min-height:54px}
-    .drill-stage.c-1 .dcard{min-height:220px}
+    .dcard{padding:10px 11px;min-height:54px}
+    .drill-stage.c-1 .dcard{min-height:210px}
     .drill-stage.c-1 .dcard-sym{font-size:50px}
     .drill-stage.c-2 .dcard-sym{font-size:36px}
-    .drill-stage.c-3 .dcard-sym,.drill-stage.c-4 .dcard-sym,.drill-stage.c-6 .dcard-sym{font-size:28px}
-    .drill-stage.c-8 .dcard-sym,.drill-stage.c-12 .dcard-sym{font-size:22px}
-    .drill-stage.c-8 .dcard-notes,.drill-stage.c-12 .dcard-notes{font-size:11.5px;letter-spacing:.2px;white-space:nowrap}
+    .drill-stage.c-3 .dcard-sym,.drill-stage.c-4 .dcard-sym,.drill-stage.c-6 .dcard-sym{font-size:27px}
+    .drill-stage.c-8 .dcard-sym,.drill-stage.c-12 .dcard-sym{font-size:20px;padding-right:48px}
+    .drill-stage.c-8 .dcard-notes,.drill-stage.c-12 .dcard-notes{font-size:11px;letter-spacing:0}
+    .dcard-lab,.dcard-chk{width:23px;height:23px;font-size:11.5px}
+    .bpm-slider{width:80px}
+  }
+
+  /* ---------- 手机/小平板横屏专属满铺适配（零垂直滚动） ---------- */
+  @media (orientation: landscape) and (max-height: 560px){
+    body{
+      padding:calc(6px + var(--safe-top)) calc(10px + var(--safe-right)) calc(6px + var(--safe-bot)) calc(10px + var(--safe-left));
+    }
+    .mobile-nav{display:none!important}
+    .mode-tabs{display:inline-flex!important}
+    .kbd-hint,.key-tip,.drill-foot{display:none}
+    .app-bar{padding:5px 10px;gap:6px;margin-bottom:7px;border-radius:9px}
+    .brand{font-size:14px}
+    .mode-tab{padding:4px 10px;font-size:12px}
+
+    /* 横屏和弦实验室紧凑琴键 */
+    .pianowrap{padding:8px 10px;margin-bottom:8px}
+    .piano{height:126px}
+    .pianowrap.wide-mode .piano{height:122px}
+
+    /* 横屏随机练琴：整屏弹性高度铺满 */
+    body:not(.drill-fs) .drill-box{
+      height:calc(100dvh - 58px - var(--safe-top) - var(--safe-bot));
+      border-radius:10px;
+    }
+    .drill-bar{padding:6px 10px;gap:6px}
+    .drill-bar button,.drill-bar select{padding:4px 9px;font-size:12px}
+    .metro-panel{padding:6px 10px;gap:6px}
+    .drill-settings{max-height:62dvh;padding:9px 12px}
+    .drill-stage{
+      flex:1;min-height:0;padding:8px 10px;gap:7px;overflow-y:auto;
+    }
+    .drill-stage.c-1{grid-template-columns:1fr;min-height:0}
+    .drill-stage.c-2{grid-template-columns:repeat(2,1fr)}
+    .drill-stage.c-3{grid-template-columns:repeat(3,1fr)}
+    .drill-stage.c-4{grid-template-columns:repeat(2,1fr)}
+    .drill-stage.c-6{grid-template-columns:repeat(3,1fr)}
+    .drill-stage.c-8{grid-template-columns:repeat(4,1fr)}
+    .drill-stage.c-12{grid-template-columns:repeat(4,1fr);gap:6px}
+
+    .dcard{min-height:0;padding:6px 10px;border-radius:9px}
+    .drill-stage.c-1 .dcard{min-height:0}
+    .drill-stage.c-1 .dcard-sym{font-size:48px}
+    .drill-stage.c-2 .dcard-sym{font-size:36px}
+    .drill-stage.c-3 .dcard-sym,.drill-stage.c-4 .dcard-sym{font-size:28px}
+    .drill-stage.c-6 .dcard-sym{font-size:24px}
+    .drill-stage.c-8 .dcard-sym{font-size:21px}
+    .drill-stage.c-12 .dcard-sym{font-size:18.5px}
+    .dcard-notes{font-size:11px;letter-spacing:0}
+    .drill-stage.c-12 .dcard-notes{font-size:10.5px;letter-spacing:0}
+    .dcard-lab,.dcard-chk{width:22px;height:22px;font-size:11px;border-radius:5px}
+    .dcard-right{right:6px;top:6px;gap:3px}
   }
 </style>
 </head>
@@ -399,11 +539,15 @@
 
     <!-- 和弦实验室专属顶栏控件 -->
     <div class="lab-controls" id="labTopControls">
-      <select id="tonic" title="选择主音"></select>
-      <select id="mode" title="选择调式">
-        <option value="major">大调</option>
-        <option value="minor">小调</option>
-      </select>
+      <div class="key-group" title="决定当前和弦属于调内第几级、推荐下一拍和弦走向，以及自动切换升降号记法">
+        <span class="key-lbl">参考调性</span>
+        <select id="tonic" aria-label="主音"></select>
+        <select id="mode" aria-label="调式">
+          <option value="major">大调</option>
+          <option value="minor">小调</option>
+        </select>
+        <span class="key-tip">分析级数与走向</span>
+      </div>
       <span id="midiWrap" style="display:inline-flex;align-items:center;gap:6px">
         <div class="sep"></div>
         <button id="midiBtn">连接 MIDI</button>
@@ -418,9 +562,12 @@
   <div id="viewLab" class="view-pane active">
     <div class="pianowrap" id="pianoWrap">
       <div class="piano-head">
-        <span id="pianoRangeHint">C2–C6 四八度（点击琴键叠音，再点取消）</span>
+        <div class="piano-head-left">
+          <span id="pianoRangeHint">C2–C6 四八度（点琴键叠音，再点取消）</span>
+          <span class="key-legend"><i class="lg-root"></i>根音 <i class="lg-tone"></i>声部音</span>
+        </div>
         <div class="oct-bar">
-          <span class="oct-jump" id="octJumpBar" style="display:none">
+          <span class="oct-jump" id="octJumpBar">
             <button class="sm" data-oct-scroll="0">低音 C2</button>
             <button class="sm on" data-oct-scroll="0.33">中音 C3–C4</button>
             <button class="sm" data-oct-scroll="0.72">高音 C5</button>
@@ -428,33 +575,22 @@
           <button id="wideKeyBtn" class="sm" title="切换触屏宽琴键滑动模式与四八度全景模式">⇄ 宽键模式</button>
         </div>
       </div>
+
       <div class="piano-scroll" id="pianoScroll">
         <div class="piano" id="keyboard"></div>
       </div>
+
       <div class="selline" id="selLine"></div>
+
+      <div class="lookup-bar">
+        <span class="lookup-lbl">🔍 反查和弦 / 输音符</span>
+        <input id="lookupIn" class="lookup-input" placeholder="输入和弦名如 Ebm7b5、G7b9、F/G，或音符如 C E G Bb" spellcheck="false">
+        <button id="lookupPlayBtn" class="sm primary">点亮试听</button>
+        <span id="lookupMsg" class="lookup-msg"></span>
+      </div>
     </div>
 
     <div id="out"></div>
-
-    <div class="hist">
-      <div class="hist-head">
-        <div class="lbl">进行草稿板（点击和弦可复现试听）</div>
-        <div class="hist-actions">
-          <button id="playProgBtn" class="sm primary">▶ 播放进行</button>
-          <button id="copyProgBtn" class="sm">复制</button>
-          <button id="clearHistBtn" class="sm">清空记录</button>
-        </div>
-      </div>
-      <div class="chips" id="hist"></div>
-      <div class="proghit" id="progHit"></div>
-    </div>
-
-    <details>
-      <summary>用文字输入音符（点键盘不方便时）</summary>
-      <div class="textrow">
-        <input id="textIn" placeholder="C E G Bb  /  D4 F#4 A4 C5" spellcheck="false">
-      </div>
-    </details>
   </div>
 
   <!-- ==================== 视图 2：随机和弦练琴 ==================== -->
@@ -467,15 +603,44 @@
       <div class="drill-bar">
         <button id="drillNextBtn" class="primary">↻ 换一批</button>
         <button id="drillPauseBtn">⏸ 暂停</button>
-        <select id="drillSoundSel" title="发声模式">
+        <button id="metroToggleBtn" title="展开或收起简易节拍器">⏱ 节拍器</button>
+        <select id="drillSoundSel" title="和弦发声模式">
           <option value="mute">🔇 静音视奏</option>
-          <option value="tap">🎹 点按试听</option>
+          <option value="tap">🎹 点卡试听</option>
           <option value="auto">🔊 换批自动发声</option>
         </select>
-        <button id="drillCfgBtn">⚙ 练琴设置</button>
+        <button id="drillCfgBtn">⚙ 设置</button>
         <div class="spacer"></div>
         <span class="drill-meta" id="drillTimerTxt"></span>
-        <span class="wake-pill" id="wakeBadge" style="display:none">☀ 常亮防息屏</span>
+        <span class="wake-pill" id="wakeBadge" style="display:none">☀ 常亮</span>
+        <button id="drillFsBtn" title="进入或退出谱架沉浸全屏">⛶ 全屏</button>
+      </div>
+
+      <!-- 简易木鱼节拍器面板 -->
+      <div class="metro-panel" id="metroPanel">
+        <button id="metroPlayBtn" class="sm primary">▶ 启动节拍</button>
+        <div class="metro-dots" id="metroDots"></div>
+        <div class="bpm-box">
+          <button class="sm" data-bpm-step="-5">-5</button>
+          <button class="sm" data-bpm-step="-1">-</button>
+          <span class="bpm-val" id="metroBpmTxt">80 BPM</span>
+          <button class="sm" data-bpm-step="1">+</button>
+          <button class="sm" data-bpm-step="5">+5</button>
+        </div>
+        <input type="range" class="bpm-slider" id="metroSlider" min="40" max="208" value="80">
+        <div class="metro-presets">
+          <button class="sm" data-bpm-set="60">60</button>
+          <button class="sm" data-bpm-set="80">80</button>
+          <button class="sm" data-bpm-set="100">100</button>
+          <button class="sm" data-bpm-set="120">120</button>
+        </div>
+        <button id="metroTapBtn" class="sm">👆 点按测速</button>
+        <select id="metroBeatsSel" title="每小节拍数与重音">
+          <option value="4">4/4 拍</option>
+          <option value="3">3/4 拍</option>
+          <option value="2">2/4 拍</option>
+          <option value="1">纯拍无重音</option>
+        </select>
       </div>
 
       <div class="drill-settings" id="drillSettings">
@@ -513,7 +678,7 @@
       <div class="drill-stage c-4" id="drillStage"></div>
 
       <div class="drill-foot">
-        <span id="drillFootHint">单击和弦打卡已练 · 双击空白处或按 F5 立刻换一批</span>
+        <span id="drillFootHint">单击卡片打卡已练 · 点 🎹 可跳到实验室查看按法</span>
         <span id="drillSpaceInfo"></span>
       </div>
     </div>
@@ -521,7 +686,7 @@
 
 </div>
 
-<!-- 手机底部导航栏 -->
+<!-- 手机竖屏底部导航栏 -->
 <nav class="mobile-nav" id="mobileTabs">
   <button class="active" data-tab="lab">🎹 和弦实验室</button>
   <button data-tab="drill">🎲 随机和弦练琴</button>
@@ -542,7 +707,7 @@
     });
   }
 
-  // ==================== 共享温暖电钢音频引擎 ====================
+  // ==================== 共享电钢与木鱼节拍音频引擎 ====================
   var audioCtx = null;
   var masterOut = null;
   var sounding = {};
@@ -571,8 +736,7 @@
     return audioCtx;
   }
 
-  // 首次触摸自动解锁移动端 Web Audio
-  document.addEventListener('pointerdown', function unlockOnce() {
+  document.addEventListener('pointerdown', function () {
     if (audioCtx && audioCtx.state === 'suspended') {
       try { audioCtx.resume(); } catch (e) {}
     }
@@ -676,9 +840,41 @@
     playChordForced(midis, style);
   }
 
-  // ==================== 顶层视图切换 & 防息屏常亮 ====================
+  // 合成清脆温润的木鱼节拍声（穿透真钢/电钢且不刺耳）
+  function scheduleWoodblock(whenSec, isAccent) {
+    var ctx = ensureAudio();
+    if (!ctx || !masterOut) return;
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    var filter = ctx.createBiquadFilter();
+
+    var fStart = isAccent ? 1260 : 880;
+    var fEnd   = isAccent ? 740  : 530;
+    var peak   = isAccent ? 0.34 : 0.21;
+
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(fStart, whenSec);
+    osc.frequency.exponentialRampToValueAtTime(fEnd, whenSec + 0.036);
+
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(isAccent ? 1100 : 800, whenSec);
+    filter.Q.setValueAtTime(1.6, whenSec);
+
+    gain.gain.setValueAtTime(0.0001, whenSec);
+    gain.gain.exponentialRampToValueAtTime(peak, whenSec + 0.002);
+    gain.gain.exponentialRampToValueAtTime(0.0001, whenSec + 0.055);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(masterOut);
+
+    osc.start(whenSec);
+    osc.stop(whenSec + 0.065);
+  }
+
+  // ==================== 顶层视图切换、沉浸全屏 & 防息屏 ====================
   var activeTab = 'lab';
-  var wakeLockSentinel = null;
+  var isDrillFullscreen = false;
 
   function requestWakeLock() {
     if (window.__ANDROID_KEEP_AWAKE__) {
@@ -686,12 +882,8 @@
       return;
     }
     if ('wakeLock' in navigator && navigator.wakeLock && navigator.wakeLock.request) {
-      navigator.wakeLock.request('screen').then(function (sentinel) {
-        wakeLockSentinel = sentinel;
+      navigator.wakeLock.request('screen').then(function () {
         el('wakeBadge').style.display = '';
-        sentinel.addEventListener('release', function () {
-          wakeLockSentinel = null;
-        });
       }).catch(function () {});
     }
   }
@@ -702,11 +894,52 @@
     }
   });
 
+  function setDrillFullscreen(enable) {
+    isDrillFullscreen = !!enable;
+    document.body.classList.toggle('drill-fs', isDrillFullscreen);
+    var fsBtn = el('drillFsBtn');
+    fsBtn.classList.toggle('on', isDrillFullscreen);
+    fsBtn.textContent = isDrillFullscreen ? '✕ 退出全屏' : '⛶ 全屏';
+
+    // 联动安卓 APK 原生沉浸式系统栏隐藏
+    if (window.AndroidHost && typeof window.AndroidHost.setFullscreen === 'function') {
+      try { window.AndroidHost.setFullscreen(isDrillFullscreen); } catch (e) {}
+    } else if (isDrillFullscreen) {
+      var docEl = document.documentElement;
+      var rfs = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+      if (rfs && !document.fullscreenElement && !document.webkitFullscreenElement) {
+        try {
+          var p = rfs.call(docEl);
+          if (p && p.catch) p.catch(function () {});
+        } catch (e) {}
+      }
+    } else {
+      var efs = document.exitFullscreen || document.webkitExitFullscreen;
+      if (efs && (document.fullscreenElement || document.webkitFullscreenElement)) {
+        try {
+          var p2 = efs.call(document);
+          if (p2 && p2.catch) p2.catch(function () {});
+        } catch (e) {}
+      }
+    }
+  }
+
+  document.addEventListener('fullscreenchange', function () {
+    if (!document.fullscreenElement && isDrillFullscreen && !window.AndroidHost) {
+      isDrillFullscreen = false;
+      document.body.classList.remove('drill-fs');
+      var fsBtn = el('drillFsBtn');
+      fsBtn.classList.remove('on');
+      fsBtn.textContent = '⛶ 全屏';
+    }
+  });
+
   function switchTab(tab) {
     if (tab !== 'lab' && tab !== 'drill') return;
+    if (tab !== 'drill' && isDrillFullscreen) setDrillFullscreen(false);
+    if (tab !== 'drill' && metroRunning) stopMetronome();
     activeTab = tab;
     stopAll();
-    if (tab !== 'lab') stopProgressionPlayback();
 
     el('viewLab').classList.toggle('active', tab === 'lab');
     el('viewDrill').classList.toggle('active', tab === 'drill');
@@ -723,13 +956,16 @@
     }
   }
 
-  document.getElementById('topTabs').addEventListener('click', function (e) {
+  el('topTabs').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('[data-tab]') : null;
     if (b) switchTab(b.getAttribute('data-tab'));
   });
-  document.getElementById('mobileTabs').addEventListener('click', function (e) {
+  el('mobileTabs').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('[data-tab]') : null;
     if (b) switchTab(b.getAttribute('data-tab'));
+  });
+  el('drillFsBtn').addEventListener('click', function () {
+    setDrillFullscreen(!isDrillFullscreen);
   });
 
   // ==================== 模块 1：和弦实验室 ====================
@@ -749,53 +985,49 @@
   var held = new Set();
   var pedalDown = false;
   var pedalSustained = new Set();
-  var history = [];
   var nextUseSeventh = false;
   var midiAccess = null;
-  var histTimer = null;
-  var progPlayTimer = null;
-  var progPlayIdx = -1;
-  var wideMode = window.innerWidth <= 760;
+  var spellOverride = null; // 'flat' | 'sharp' | null（反查或跳查时保持原升降号）
+  var wideMode = window.innerWidth <= 760 && window.innerHeight > window.innerWidth;
 
-  var pianoWrapEl  = el('pianoWrap');
-  var pianoScroll  = el('pianoScroll');
-  var keyboardEl   = el('keyboard');
-  var wideKeyBtn   = el('wideKeyBtn');
-  var octJumpBar   = el('octJumpBar');
-  var selLineEl    = el('selLine');
-  var outEl        = el('out');
-  var histEl       = el('hist');
-  var progHitEl    = el('progHit');
-  var tonicSel     = el('tonic');
-  var modeSel      = el('mode');
-  var midiWrap     = el('midiWrap');
-  var midiBtn      = el('midiBtn');
-  var midiSel      = el('midiSel');
-  var midiState    = el('midiState');
-  var soundBtn     = el('soundBtn');
-  var textIn       = el('textIn');
-  var playProgBtn  = el('playProgBtn');
-  var copyProgBtn  = el('copyProgBtn');
-  var clearHistBtn = el('clearHistBtn');
+  var pianoWrapEl   = el('pianoWrap');
+  var pianoScroll   = el('pianoScroll');
+  var keyboardEl    = el('keyboard');
+  var wideKeyBtn    = el('wideKeyBtn');
+  var octJumpBar    = el('octJumpBar');
+  var selLineEl     = el('selLine');
+  var outEl         = el('out');
+  var tonicSel      = el('tonic');
+  var modeSel       = el('mode');
+  var midiWrap      = el('midiWrap');
+  var midiBtn       = el('midiBtn');
+  var midiSel       = el('midiSel');
+  var midiState     = el('midiState');
+  var soundBtn      = el('soundBtn');
+  var lookupIn      = el('lookupIn');
+  var lookupPlayBtn = el('lookupPlayBtn');
+  var lookupMsg     = el('lookupMsg');
 
-  // 若运行在不支持 Web MIDI 的移动端 WebView，自动隐藏 MIDI 按钮保持清爽
   if (!navigator.requestMIDIAccess) {
     midiWrap.style.display = 'none';
   }
 
   function currentTonic() { return parseInt(tonicSel.value, 10) || 0; }
   function currentMode() { return modeSel.value === 'minor' ? 'minor' : 'major'; }
-  function currentTable() { return CC.spellTable(currentTonic(), currentMode()); }
+  function currentTable() {
+    if (spellOverride === 'flat') return CC.FLAT;
+    if (spellOverride === 'sharp') return CC.SHARP;
+    return CC.spellTable(currentTonic(), currentMode());
+  }
 
   function applyWideMode(enable, centerScroll) {
     wideMode = !!enable;
     pianoWrapEl.classList.toggle('wide-mode', wideMode);
-    octJumpBar.style.display = wideMode ? 'inline-flex' : 'none';
     wideKeyBtn.classList.toggle('on', wideMode);
     wideKeyBtn.textContent = wideMode ? '⇄ 全景4八度' : '⇄ 宽键模式';
     el('pianoRangeHint').textContent = wideMode
-      ? '宽键触屏模式（左右滑动或点右侧音区快切）'
-      : 'C2–C6 四八度（点击琴键叠音，再点取消）';
+      ? '宽键触屏模式（左右滑动或点音区快切）'
+      : 'C2–C6 四八度（点琴键叠音，再点取消）';
     if (wideMode && centerScroll) {
       setTimeout(function () {
         var maxScroll = pianoScroll.scrollWidth - pianoScroll.clientWidth;
@@ -822,31 +1054,34 @@
 
   function buildKeyboard() {
     var tbl = currentTable();
-    var html = '', i, o, idx, midi, label;
+    var html = '', i, o, idx, midi, isC, anchorText;
     for (o = 0; o < OCTAVES; o++) {
       for (i = 0; i < 7; i++) {
         idx = o * 7 + i;
         midi = (START_OCT + o + 1) * 12 + WHITE_PC[i];
-        label = WHITE[i] + (START_OCT + o);
-        html += '<div class="wkey' + (WHITE_PC[i] === 0 ? ' cmark' : '') + (held.has(midi) ? ' on' : '') +
-                '" data-midi="' + midi + '" style="left:' + (idx * W).toFixed(4) +
-                '%;width:' + W.toFixed(4) + '%"><span>' + label + '</span></div>';
+        isC = (WHITE_PC[i] === 0);
+        anchorText = isC ? ('C' + (START_OCT + o)) : WHITE[i];
+        html += '<div class="wkey' + (isC ? ' cmark' : '') + (held.has(midi) ? ' on' : '') +
+                '" data-midi="' + midi + '" data-pc="' + WHITE_PC[i] +
+                '" data-anchor="' + (isC ? ('C' + (START_OCT + o)) : '') +
+                '" style="left:' + (idx * W).toFixed(4) +
+                '%;width:' + W.toFixed(4) + '%"><span class="klbl">' + anchorText + '</span></div>';
       }
     }
     midi = MAX_MIDI;
-    label = 'C' + (START_OCT + OCTAVES);
     html += '<div class="wkey cmark' + (held.has(midi) ? ' on' : '') +
-            '" data-midi="' + midi + '" style="left:' + ((WHITE_COUNT - 1) * W).toFixed(4) +
-            '%;width:' + W.toFixed(4) + '%"><span>' + label + '</span></div>';
+            '" data-midi="' + midi + '" data-pc="0" data-anchor="C' + (START_OCT + OCTAVES) +
+            '" style="left:' + ((WHITE_COUNT - 1) * W).toFixed(4) +
+            '%;width:' + W.toFixed(4) + '%"><span class="klbl">C' + (START_OCT + OCTAVES) + '</span></div>';
 
     for (o = 0; o < OCTAVES; o++) {
       for (i = 0; i < BLACK_AFTER.length; i++) {
         idx = o * 7 + BLACK_AFTER[i].i + 1;
         midi = (START_OCT + o + 1) * 12 + BLACK_AFTER[i].pc;
-        label = tbl[BLACK_AFTER[i].pc] + (START_OCT + o);
         html += '<div class="bkey' + (held.has(midi) ? ' on' : '') +
-                '" data-midi="' + midi + '" style="left:' + (idx * W - BW / 2).toFixed(4) +
-                '%;width:' + BW.toFixed(4) + '%"><span>' + label + '</span></div>';
+                '" data-midi="' + midi + '" data-pc="' + BLACK_AFTER[i].pc +
+                '" style="left:' + (idx * W - BW / 2).toFixed(4) +
+                '%;width:' + BW.toFixed(4) + '%"><span class="klbl">' + tbl[BLACK_AFTER[i].pc] + '</span></div>';
       }
     }
     keyboardEl.innerHTML = html;
@@ -857,10 +1092,26 @@
     }
   }
 
-  function syncKeyboardHighlights() {
+  function syncKeyboardHighlights(rootPcOpt) {
+    var tbl = currentTable();
     for (var m in keyElByMidi) {
       if (!Object.prototype.hasOwnProperty.call(keyElByMidi, m)) continue;
-      keyElByMidi[m].classList.toggle('on', held.has(parseInt(m, 10)));
+      var midi = parseInt(m, 10);
+      var node = keyElByMidi[m];
+      var isOn = held.has(midi);
+      var pc = ((midi % 12) + 12) % 12;
+      var isRoot = isOn && (rootPcOpt !== null && rootPcOpt !== undefined) && (pc === rootPcOpt);
+      node.classList.toggle('on', isOn);
+      node.classList.toggle('is-root', isRoot);
+
+      var lblEl = node.querySelector('.klbl');
+      if (!lblEl) {
+        lblEl = document.createElement('span');
+        lblEl.className = 'klbl';
+        node.appendChild(lblEl);
+      }
+      var anchor = node.getAttribute('data-anchor');
+      lblEl.textContent = (!isOn && anchor) ? anchor : tbl[pc];
     }
   }
 
@@ -875,16 +1126,16 @@
 
   function renderSelLine(arr) {
     if (!arr.length) {
-      selLineEl.innerHTML = '<span class="none">点击琴键组合和弦，或点击下方推荐和弦进行声部连接</span>';
+      selLineEl.innerHTML = '<span class="none">点击上方琴键叠音识别，或在下方输入和弦名（如 Ebm7b5、F/G）反向查看按法</span>';
       return;
     }
     selLineEl.innerHTML =
-      '已选：<b>' + arr.map(function (n) { return esc(n.name); }).join(' · ') + '</b>' +
+      '当前按下：<b>' + arr.map(function (n) { return esc(n.name); }).join(' · ') + '</b>' +
       '<div class="sel-actions">' +
         '<span class="kbd-hint">空格重播</span>' +
-        '<button id="playBlockBtn" class="sm primary">▶ 试听</button>' +
+        '<button id="playBlockBtn" class="sm primary">▶ 齐奏</button>' +
         '<button id="playArpBtn" class="sm">≋ 琶音</button>' +
-        '<button id="invertBtn" class="sm" title="将最低音翻到高八度，快速试听不同转位">↻ 转位</button>' +
+        '<button id="invertBtn" class="sm" title="将最低音翻高八度，快速试听不同转位">↻ 转位</button>' +
         '<button id="clearBtn" class="sm warn">✕ 清空</button>' +
       '</div>';
 
@@ -905,82 +1156,78 @@
       ms = ms.map(function (m) { return m - 12; });
     }
     if (ms[0] < MIN_MIDI) return;
-    setHeldMidis(ms, 'arp', true);
+    setHeldMidis(ms, 'arp');
   }
 
-  function setHeldMidis(midis, playStyle, recordHist) {
+  function setHeldMidis(midis, playStyle) {
     stopAll();
     held.clear();
     midis.forEach(function (m) { held.add(m); });
-    recompute(recordHist === false);
+    recompute();
     if (playStyle) playChord(midis, playStyle);
-  }
-
-  function roleChips(r) {
-    var h = '<div class="roles">';
-    r.roles.forEach(function (ro) {
-      var cls = 'role' +
-        (ro.isExtra ? ' extra' : '') +
-        (ro.isRoot ? ' root' : '') +
-        (r.isUpperSlash && ro.isBass && !ro.isRoot ? ' bass' : '');
-      h += '<span class="' + cls + '">' + esc(ro.name) + '<i>' + esc(ro.label) + '</i></span>';
-    });
-    h += '</div>';
-    return h;
   }
 
   function cardHtml(r, isPrimary, tonicPc, mode) {
     var a = CC.analyzeKey(r.rootPc, r.quality, tonicPc, mode);
-    var tbl = CC.spellTable(tonicPc, mode);
+    var tbl = currentTable();
 
     var h = '<div class="card' + (isPrimary ? ' primary' : '') + '">';
     h += '<div class="card-head"><span class="cname">' + esc(r.name) + '</span>' +
          '<span class="badge">' + esc(r.qualityZh) + '</span>';
     if (r.isUpperSlash) {
-      h += '<span class="badge inv">上层结构 · 低音 ' + esc(tbl[r.bassPc] || '') + '</span>';
+      h += '<span class="badge inv">斜杠上层结构 · 低音 ' + esc(tbl[r.bassPc] || '') + '</span>';
     } else if (r.slash) {
       h += '<span class="badge inv">转位 · 低音 ' + esc(tbl[r.bassPc] || '') + '</span>';
     }
-    if (r.confidence < 100) h += '<span class="conf">匹配度 ' + r.confidence + '%</span>';
+    if (isPrimary) {
+      h += '<span class="conf best">★ 最佳匹配</span>';
+    } else {
+      h += '<span class="conf">备选 · 匹配度 ' + r.confidence + '%</span>';
+    }
     h += '</div>';
 
-    h += roleChips(r);
-
-    h += '<div class="tones">和弦构成 <b>' + r.tones.map(esc).join(' · ') + '</b>';
-    if (r.missing.length) h += '<span class="miss">（已省略 ' + esc(r.missing.join(',')) + '）</span>';
+    h += '<div class="tones"><span>和弦构成</span> <b>' + r.tones.map(esc).join(' · ') + '</b>';
+    if (r.extra && r.extra.length) {
+      h += '<span class="extra-pill">+ 张力 ' + esc(r.extra.join(', ')) + '</span>';
+    }
+    if (r.missing && r.missing.length) {
+      h += '<span class="miss">（已省 ' + esc(r.missing.join(', ')) + ' 音）</span>';
+    }
     h += '</div>';
 
     h += '<div class="harm">';
     var keyLabel = a.tonicName + ' ' + (mode === 'minor' ? '小调' : '大调');
+    h += '<div class="harm-line"><span class="harm-ctx">按参考调性「' + esc(keyLabel) + '」分析：</span>';
+
     if (a.kind === 'diatonic') {
-      h += '<span class="rn">' + esc(a.roman) + '</span>' +
-           '<span style="color:#8b93a7">级 · ' + esc(keyLabel) + '内</span>' +
-           '<span class="fn ' + a.func + '">' + a.func + ' ' + esc(a.funcZh) + '</span>';
+      h += '<span class="deg-badge">' + a.degreeHtml + ' 级</span>' +
+           '<span class="badge">调内顺阶</span>' +
+           '<span class="fn ' + a.func + '">' + a.func + ' ' + esc(a.funcZh) + '</span></div>';
       h += '<div class="desc">' + esc(a.funcDesc) + '</div>';
     } else if (a.kind === 'secondary' || a.kind === 'harmonic') {
-      h += '<span class="rn">' + esc(a.roman) + '</span>' +
+      h += '<span class="deg-badge">' + a.degreeHtml + '</span>' +
            '<span class="badge sec">' + esc(a.kindZh) + '</span>' +
-           '<span class="fn ' + a.func + '">' + a.func + ' ' + esc(a.funcZh) + '</span>';
+           '<span class="fn ' + a.func + '">' + a.func + ' ' + esc(a.funcZh) + '</span></div>';
       h += '<div class="desc">' + esc(a.funcDesc) + '</div>';
     } else if (a.kind === 'borrowed') {
-      h += '<span class="rn">' + esc(a.roman) + '</span>' +
+      h += '<span class="deg-badge">' + a.degreeHtml + ' 级</span>' +
            '<span class="badge bor">' + esc(a.kindZh) + '</span>' +
-           '<span class="fn ' + a.func + '">' + a.func + ' ' + esc(a.funcZh) + '</span>';
+           '<span class="fn ' + a.func + '">' + a.func + ' ' + esc(a.funcZh) + '</span></div>';
       h += '<div class="desc">' + esc(a.funcDesc) + '</div>';
     } else {
-      h += '<span class="badge out">调外</span> <span style="color:#8b93a7">' +
-           (a.roman ? '<b class="rn" style="font-size:13.5px">' + esc(a.roman) + '</b> · ' : '') +
-           '含 ' + esc(keyLabel) + ' 外音</span>';
+      h += '<span class="badge out">调外色彩</span>' +
+           (a.degreeHtml ? '<span class="deg-badge">' + a.degreeHtml + '</span>' : '') +
+           '<span class="harm-ctx">含 ' + esc(keyLabel) + ' 外音</span></div>';
       h += '<div class="desc">' + esc(a.hint || '') + '</div>';
     }
 
     if (a.next && a.next.length) {
-      h += '<div class="nxt"><span>下一步试试：</span>' + a.next.map(function (n) {
+      h += '<div class="nxt"><span>下一拍走向推荐：</span>' + a.next.map(function (n) {
         var cname = nextUseSeventh ? n.seventh : n.chord;
-        var rname = nextUseSeventh ? n.roman7 : n.roman;
+        var dhtml = nextUseSeventh ? n.deg7Html : n.degHtml;
         var q = nextUseSeventh ? n.seventhQuality : n.quality;
         return '<button class="ch" data-next-root="' + n.rootPc + '" data-next-q="' + esc(q) +
-               '" title="点击直接切到此和弦并试听">' + esc(cname) + '<small>' + esc(rname) + '</small></button>';
+               '" title="点击直接按顺滑声部连接切到此和弦并试听">' + esc(cname) + '<small>' + dhtml + '级</small></button>';
       }).join('') +
       (isPrimary
         ? '<span class="seg">' +
@@ -994,183 +1241,60 @@
     return h;
   }
 
-  function recompute(skipHist) {
-    syncKeyboardHighlights();
+  function recompute() {
     var arr = noteObjects();
     renderSelLine(arr);
 
     if (!arr.length) {
-      outEl.innerHTML = '<div class="empty">点击琴键组合和弦（支持多选），或点击推荐和弦快速构思进行。</div>';
-      scheduleHistory(null);
+      syncKeyboardHighlights(null);
+      var keyTbl = CC.spellTable(currentTonic(), currentMode());
+      var kName = keyTbl[currentTonic()] + ' ' + (currentMode() === 'minor' ? '小调' : '大调');
+      outEl.innerHTML = '<div class="empty">点击琴键组合和弦，或在上方搜索框直接输入和弦名反查按法。<br>' +
+        '<span style="font-size:12.5px;color:#6c7589">提示：右上角「参考调性」（当前为 ' + esc(kName) + '）用于计算和弦属于调内第几级（1–7 级）并推荐下一拍顺滑连接。</span></div>';
       return;
     }
+
     var pcs = {};
     arr.forEach(function (n) { pcs[n.pc] = 1; });
     if (Object.keys(pcs).length === 1) {
-      outEl.innerHTML = '<div class="warnbox">目前只有一个音级，没有和声信息 —— 再加两个音构成和弦。</div>';
-      scheduleHistory(null);
+      syncKeyboardHighlights(arr[0].pc);
+      outEl.innerHTML = '<div class="warnbox">目前只有一个音级（' + esc(arr[0].spell) + '），再点选一两个音即可构成和弦。</div>';
       return;
     }
 
     var tonicPc = currentTonic(), mode = currentMode();
     var res = CC.identifyPcs(arr, currentTable());
     if (!res.results.length) {
-      outEl.innerHTML = '<div class="warnbox">这几个音凑不出明确的和弦：多半是同时出现了互相冲突的音。<br>试着去掉一个音再看。</div>';
+      syncKeyboardHighlights(arr[0].pc);
+      outEl.innerHTML = '<div class="warnbox">这几个音暂未匹配到常见和弦（可能同时包含了互相冲突的半音），试着取消其中一个音看看。</div>';
     } else {
+      syncKeyboardHighlights(res.results[0].rootPc);
       var html = '';
       res.results.slice(0, 5).forEach(function (r, i) {
         html += cardHtml(r, i === 0, tonicPc, mode);
       });
       outEl.innerHTML = html;
     }
-    if (!skipHist) scheduleHistory(res);
   }
 
   outEl.addEventListener('click', function (e) {
     var modeBtn = e.target.closest ? e.target.closest('[data-nxt-mode]') : null;
     if (modeBtn) {
       nextUseSeventh = modeBtn.getAttribute('data-nxt-mode') === 'seventh';
-      recompute(true);
+      recompute();
       return;
     }
     var btn = e.target.closest ? e.target.closest('[data-next-root]') : null;
     if (!btn) return;
-    stopProgressionPlayback();
+    spellOverride = null;
     var rootPc = parseInt(btn.getAttribute('data-next-root'), 10);
     var quality = btn.getAttribute('data-next-q') || '';
     var voicing = CC.buildVoicing(rootPc, quality, sortedMidis());
-    setHeldMidis(voicing, 'arp', true);
-  });
-
-  function pushHistoryNow(res) {
-    if (held.size < 2) return;
-    var arr = noteObjects();
-    var pcs = {};
-    arr.forEach(function (n) { pcs[n.pc] = 1; });
-    if (Object.keys(pcs).length < 2) return;
-    var r = res || CC.identifyPcs(arr, currentTable());
-    if (!r.results.length) return;
-    var top = r.results[0];
-    var tone = currentTonic(), mode = currentMode();
-    var last = history[history.length - 1];
-    var ms = sortedMidis();
-    if (last && last.name === top.name && last.tonic === tone && last.mode === mode) {
-      last.midis = ms;
-      return;
-    }
-    history.push({ name: top.name, rootPc: top.rootPc, quality: top.quality, midis: ms, tonic: tone, mode: mode });
-    if (history.length > 16) history.shift();
-    renderHistory();
-  }
-
-  function scheduleHistory(res) {
-    if (histTimer) clearTimeout(histTimer);
-    if (!res) return;
-    histTimer = setTimeout(function () {
-      histTimer = null;
-      pushHistoryNow(res);
-    }, 650);
-  }
-
-  function renderHistory() {
-    var tonicPc = currentTonic(), mode = currentMode();
-    playProgBtn.disabled = history.length === 0;
-    copyProgBtn.disabled = history.length === 0;
-    clearHistBtn.disabled = history.length === 0;
-
-    if (!history.length) {
-      histEl.innerHTML = '<span style="color:#5f6779;font-size:13px">点出来的和弦会自动按顺序记在这里；点筹码可复现，点「播放进行」可整段试听</span>';
-      progHitEl.innerHTML = '';
-      return;
-    }
-    var parts = [], degrees = [];
-    history.forEach(function (h, idx) {
-      var a = CC.analyzeKey(h.rootPc, h.quality, tonicPc, mode);
-      h.roman = a.roman; h.degree = a.degree;
-      degrees.push(a.degree);
-      parts.push(
-        '<span class="chip' + (idx === progPlayIdx ? ' playing' : '') + '" data-hidx="' + idx + '">' +
-          esc(h.name) +
-          (a.roman ? '<small>' + esc(a.roman) + '</small>' : '') +
-          '<span class="del" data-hdel="' + idx + '" title="删除此和弦">×</span>' +
-        '</span>'
-      );
-    });
-    histEl.innerHTML = parts.join('<span class="arrow">→</span>');
-    var hit = CC.matchProgression(degrees, mode);
-    progHitEl.innerHTML = hit
-      ? '🎯 匹配经典进行：<b>' + esc(hit.name) + '</b>（最近 ' + hit.matched + ' 个和弦吻合）'
-      : '';
-  }
-
-  histEl.addEventListener('click', function (e) {
-    var del = e.target.closest ? e.target.closest('[data-hdel]') : null;
-    if (del) {
-      e.stopPropagation();
-      stopProgressionPlayback();
-      history.splice(parseInt(del.getAttribute('data-hdel'), 10), 1);
-      renderHistory();
-      return;
-    }
-    var chip = e.target.closest ? e.target.closest('[data-hidx]') : null;
-    if (!chip) return;
-    stopProgressionPlayback();
-    var h = history[parseInt(chip.getAttribute('data-hidx'), 10)];
-    if (h && h.midis && h.midis.length) setHeldMidis(h.midis, 'arp', false);
-  });
-
-  function stopProgressionPlayback() {
-    if (progPlayTimer) {
-      clearTimeout(progPlayTimer);
-      progPlayTimer = null;
-    }
-    if (progPlayIdx !== -1) {
-      progPlayIdx = -1;
-      playProgBtn.textContent = '▶ 播放进行';
-      renderHistory();
-    }
-  }
-
-  function playProgression() {
-    if (progPlayIdx !== -1) {
-      stopProgressionPlayback();
-      return;
-    }
-    if (!history.length) return;
-    playProgBtn.textContent = '■ 停止';
-    var step = function (i) {
-      if (i >= history.length) {
-        stopProgressionPlayback();
-        return;
-      }
-      progPlayIdx = i;
-      renderHistory();
-      var h = history[i];
-      if (h && h.midis && h.midis.length) setHeldMidis(h.midis, 'arp', false);
-      progPlayTimer = setTimeout(function () { step(i + 1); }, 1150);
-    };
-    step(0);
-  }
-
-  playProgBtn.addEventListener('click', playProgression);
-  clearHistBtn.addEventListener('click', function () {
-    stopProgressionPlayback();
-    history = [];
-    renderHistory();
-  });
-  copyProgBtn.addEventListener('click', function () {
-    if (!history.length) return;
-    var txt = history.map(function (h) { return h.name; }).join(' → ');
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(function () {
-        copyProgBtn.textContent = '✓ 已复制';
-        setTimeout(function () { copyProgBtn.textContent = '复制'; }, 1200);
-      }).catch(function () {});
-    }
+    setHeldMidis(voicing, 'arp');
   });
 
   function toggleMidi(midi) {
-    stopProgressionPlayback();
+    lookupMsg.textContent = '';
     if (held.has(midi)) {
       held.delete(midi);
       stopMidi(midi);
@@ -1178,15 +1302,17 @@
       held.add(midi);
       playMidi(midi, 96, false, 0, 0.72);
     }
-    recompute(false);
+    recompute();
   }
 
   function clearAll() {
-    stopProgressionPlayback();
     stopAll();
     held.clear();
     pedalSustained.clear();
-    recompute(false);
+    spellOverride = null;
+    lookupIn.value = '';
+    lookupMsg.textContent = '';
+    recompute();
   }
 
   keyboardEl.addEventListener('click', function (e) {
@@ -1196,10 +1322,88 @@
     toggleMidi(parseInt(t.getAttribute('data-midi'), 10));
   });
 
+  // 反向查和弦 / 音符列表统一入口
+  function applyLookupInput(playAudio) {
+    var raw = lookupIn.value.trim();
+    lookupMsg.textContent = '';
+    if (!raw) {
+      clearAll();
+      return false;
+    }
+
+    // 1. 优先尝试解析单个和弦记号（如 Ebm7b5、G7b9、F/G）
+    var parsedChord = CC.parseChordSymbol(raw, sortedMidis());
+    if (parsedChord) {
+      spellOverride = parsedChord.preferAccidental;
+      setHeldMidis(parsedChord.midis, playAudio ? 'arp' : null);
+      if (wideMode) {
+        var maxScroll = pianoScroll.scrollWidth - pianoScroll.clientWidth;
+        if (maxScroll > 0) pianoScroll.scrollLeft = Math.round(maxScroll * 0.34);
+      }
+      return true;
+    }
+
+    // 2. 尝试解析多音符序列（如 C E G Bb 或 D4 F#4 A4 C5）
+    var notes = CC.parseNotes(raw);
+    if (notes.length >= 1) {
+      spellOverride = null;
+      var ms = [];
+      notes.forEach(function (n) {
+        var oct = (n.oct === null || n.oct === undefined) ? 4 : n.oct;
+        var m = (oct + 1) * 12 + n.pc;
+        if (m >= MIN_MIDI && m <= MAX_MIDI && ms.indexOf(m) < 0) ms.push(m);
+      });
+      if (ms.length) {
+        setHeldMidis(ms, playAudio ? 'arp' : null);
+        return true;
+      }
+    }
+
+    if (playAudio) {
+      lookupMsg.textContent = '未识别该和弦记号，试试如 Dm7、Ebm7b5、G7b9、F/G';
+    }
+    return false;
+  }
+
+  lookupIn.addEventListener('input', function () {
+    applyLookupInput(false);
+  });
+  lookupIn.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      applyLookupInput(true);
+    }
+  });
+  lookupPlayBtn.addEventListener('click', function () {
+    if (!lookupIn.value.trim() && held.size) {
+      playChord(sortedMidis(), 'arp');
+      return;
+    }
+    applyLookupInput(true);
+  });
+
+  function jumpToLabWithChord(chordSymbol) {
+    if (activeTab !== 'lab') switchTab('lab');
+    lookupIn.value = chordSymbol;
+    var parsed = CC.parseChordSymbol(chordSymbol, []);
+    if (parsed) {
+      spellOverride = parsed.preferAccidental;
+      stopAll();
+      held.clear();
+      parsed.midis.forEach(function (m) { held.add(m); });
+      recompute();
+      playChordForced(parsed.midis, 'arp');
+      if (wideMode) {
+        var maxScroll = pianoScroll.scrollWidth - pianoScroll.clientWidth;
+        if (maxScroll > 0) pianoScroll.scrollLeft = Math.round(maxScroll * 0.34);
+      }
+    }
+  }
+
   function onKeyChange() {
+    spellOverride = null;
     buildKeyboard();
-    renderHistory();
-    recompute(true);
+    recompute();
   }
   tonicSel.addEventListener('change', onKeyChange);
   modeSel.addEventListener('change', onKeyChange);
@@ -1209,18 +1413,6 @@
     if (!labSoundOn) stopAll();
     soundBtn.className = labSoundOn ? 'on' : '';
     soundBtn.textContent = labSoundOn ? '🔊 发声' : '🔇 静音';
-  });
-
-  textIn.addEventListener('input', function () {
-    var notes = CC.parseNotes(textIn.value);
-    stopProgressionPlayback();
-    stopAll();
-    held.clear();
-    notes.forEach(function (n) {
-      var oct = (n.oct === null || n.oct === undefined) ? 4 : n.oct;
-      held.add((oct + 1) * 12 + n.pc);
-    });
-    recompute(false);
   });
 
   (function initTonicOptions() {
@@ -1252,19 +1444,18 @@
         pedalDown = false;
         pedalSustained.forEach(function (m) { held.delete(m); stopMidi(m); });
         pedalSustained.clear();
-        recompute(false);
+        recompute();
       }
       return;
     }
     if (cmd === 0x90 && d2 > 0) {
-      stopProgressionPlayback();
       pedalSustained.delete(d1);
       held.add(d1);
       playMidi(d1, d2, true, 0, 1.2);
-      recompute(false);
+      recompute();
     } else if (cmd === 0x80 || (cmd === 0x90 && d2 === 0)) {
       if (pedalDown) pedalSustained.add(d1);
-      else { held.delete(d1); stopMidi(d1); recompute(false); }
+      else { held.delete(d1); stopMidi(d1); recompute(); }
     }
   }
 
@@ -1308,18 +1499,20 @@
     });
   });
 
-  // ==================== 模块 2：随机和弦练琴 ====================
+  // ==================== 模块 2：随机和弦练琴 + 简易节拍器 ====================
   var DRILL_STORAGE_KEY = 'piano_chord_drill_cfg_v1';
   var drillCfg = {
     count: 4,
-    interval: 120,           // 秒；0 = 手动模式
+    interval: 120,
     types: ['maj', 'min', 'maj7', 'm7', '7'],
-    rootMode: 'all',         // all | white | black | custom
+    rootMode: 'all',
     rootList: '',
-    accidental: 'flat',      // flat | sharp | mixed
-    spelling: 'auto',        // auto | simple
+    accidental: 'flat',
+    spelling: 'auto',
     showNotes: false,
-    soundMode: 'mute'        // mute | tap | auto
+    soundMode: 'mute',
+    bpm: 80,
+    beatsPerBar: 4
   };
 
   (function loadDrillCfg() {
@@ -1333,12 +1526,157 @@
         }
       }
     } catch (e) {}
+    drillCfg.bpm = Math.max(40, Math.min(208, parseInt(drillCfg.bpm, 10) || 80));
+    drillCfg.beatsPerBar = [1, 2, 3, 4].indexOf(parseInt(drillCfg.beatsPerBar, 10)) !== -1
+      ? parseInt(drillCfg.beatsPerBar, 10) : 4;
   })();
 
   function saveDrillCfg() {
     try { localStorage.setItem(DRILL_STORAGE_KEY, JSON.stringify(drillCfg)); } catch (e) {}
   }
 
+  // ---------- 零漂移 Web Audio 节拍器 ----------
+  var metroRunning = false;
+  var metroTimerId = null;
+  var metroNextNoteTime = 0;
+  var metroCurrentBeat = 0;
+  var tapTimes = [];
+
+  var metroToggleBtn = el('metroToggleBtn');
+  var metroPanelEl   = el('metroPanel');
+  var metroPlayBtn   = el('metroPlayBtn');
+  var metroDotsEl    = el('metroDots');
+  var metroBpmTxt    = el('metroBpmTxt');
+  var metroSlider    = el('metroSlider');
+  var metroTapBtn    = el('metroTapBtn');
+  var metroBeatsSel  = el('metroBeatsSel');
+
+  function renderMetroDots(activeBeatIdx) {
+    var total = drillCfg.beatsPerBar || 4;
+    var count = total === 1 ? 4 : total;
+    var html = '';
+    for (var i = 0; i < count; i++) {
+      var isHit = metroRunning && (i === activeBeatIdx);
+      var isAccent = isHit && (total > 1 && i === 0);
+      html += '<span class="mdot' + (isHit ? ' hit' : '') + (isAccent ? ' accent' : '') + '"></span>';
+    }
+    metroDotsEl.innerHTML = html;
+  }
+
+  function syncMetroUI() {
+    metroBpmTxt.textContent = drillCfg.bpm + ' BPM';
+    metroSlider.value = String(drillCfg.bpm);
+    metroBeatsSel.value = String(drillCfg.beatsPerBar);
+    metroPlayBtn.textContent = metroRunning ? '■ 停止' : '▶ 启动节拍';
+    metroPlayBtn.classList.toggle('on', metroRunning);
+
+    var panelOpen = metroPanelEl.classList.contains('open');
+    metroToggleBtn.classList.toggle('on', metroRunning || panelOpen);
+    metroToggleBtn.textContent = metroRunning ? ('⏱ ● ' + drillCfg.bpm) : '⏱ 节拍器';
+    if (!metroRunning) renderMetroDots(-1);
+  }
+
+  function setMetroBpm(val) {
+    drillCfg.bpm = Math.max(40, Math.min(208, Math.round(val) || 80));
+    saveDrillCfg();
+    syncMetroUI();
+  }
+
+  function metroScheduler() {
+    if (!metroRunning) return;
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    var scheduleAhead = 0.1;
+    while (metroNextNoteTime < ctx.currentTime + scheduleAhead) {
+      var bpb = drillCfg.beatsPerBar || 4;
+      var dotCount = bpb === 1 ? 4 : bpb;
+      var beatInBar = metroCurrentBeat % dotCount;
+      var isAccent = (bpb > 1) && (beatInBar === 0);
+
+      scheduleWoodblock(metroNextNoteTime, isAccent);
+
+      (function (bIdx, fireDelayMs) {
+        setTimeout(function () {
+          if (metroRunning) renderMetroDots(bIdx);
+        }, Math.max(0, fireDelayMs));
+      })(beatInBar, (metroNextNoteTime - ctx.currentTime) * 1000);
+
+      metroNextNoteTime += 60.0 / drillCfg.bpm;
+      metroCurrentBeat++;
+    }
+    metroTimerId = setTimeout(metroScheduler, 25);
+  }
+
+  function startMetronome() {
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    if (metroRunning) return;
+    metroRunning = true;
+    metroCurrentBeat = 0;
+    metroNextNoteTime = ctx.currentTime + 0.03;
+    syncMetroUI();
+    metroScheduler();
+  }
+
+  function stopMetronome() {
+    metroRunning = false;
+    if (metroTimerId) {
+      clearTimeout(metroTimerId);
+      metroTimerId = null;
+    }
+    syncMetroUI();
+  }
+
+  metroToggleBtn.addEventListener('click', function () {
+    var open = !metroPanelEl.classList.contains('open');
+    metroPanelEl.classList.toggle('open', open);
+    syncMetroUI();
+  });
+
+  metroPlayBtn.addEventListener('click', function () {
+    if (metroRunning) stopMetronome();
+    else startMetronome();
+  });
+
+  metroSlider.addEventListener('input', function () {
+    setMetroBpm(parseInt(metroSlider.value, 10));
+  });
+
+  metroPanelEl.addEventListener('click', function (e) {
+    var stepBtn = e.target.closest ? e.target.closest('[data-bpm-step]') : null;
+    if (stepBtn) {
+      setMetroBpm(drillCfg.bpm + parseInt(stepBtn.getAttribute('data-bpm-step'), 10));
+      return;
+    }
+    var setBtn = e.target.closest ? e.target.closest('[data-bpm-set]') : null;
+    if (setBtn) {
+      setMetroBpm(parseInt(setBtn.getAttribute('data-bpm-set'), 10));
+    }
+  });
+
+  metroTapBtn.addEventListener('click', function () {
+    var now = performance.now();
+    if (tapTimes.length && now - tapTimes[tapTimes.length - 1] > 2400) {
+      tapTimes = [];
+    }
+    tapTimes.push(now);
+    if (tapTimes.length > 5) tapTimes.shift();
+    if (tapTimes.length >= 2) {
+      var sum = 0;
+      for (var i = 1; i < tapTimes.length; i++) sum += (tapTimes[i] - tapTimes[i - 1]);
+      var avgMs = sum / (tapTimes.length - 1);
+      setMetroBpm(Math.round(60000 / avgMs));
+    }
+  });
+
+  metroBeatsSel.addEventListener('change', function () {
+    drillCfg.beatsPerBar = parseInt(metroBeatsSel.value, 10) || 4;
+    metroCurrentBeat = 0;
+    saveDrillCfg();
+    syncMetroUI();
+  });
+
+  // ---------- 随机抽卡与倒计时 ----------
   var deck = CD.createDeck();
   var currentBatch = [];
   var checkedRows = {};
@@ -1381,6 +1719,7 @@
               : '') +
           '</div>' +
           '<div class="dcard-right">' +
+            '<button class="dcard-lab" data-dlab="' + i + '" title="在和弦实验室查看键盘按法">🎹</button>' +
             '<span class="dcard-chk" data-dchk="' + i + '" title="标记已练">✓</span>' +
           '</div>' +
         '</div>';
@@ -1390,8 +1729,8 @@
     var pcs = CD.getRootPcs(drillCfg.rootMode, drillCfg.rootList);
     drillSpaceInfo.textContent = '牌池 ' + (pcs.length * drillCfg.types.length) + ' 组 · ' + formatSec(drillCfg.interval);
     drillFootHint.textContent = (drillCfg.soundMode === 'mute')
-      ? '单击卡片打卡已练 · 双击空白或点「换一批」翻页'
-      : '单击卡片电钢试听 · 点右侧 ✓ 打卡已练';
+      ? '单击卡片打卡已练 · 点 🎹 跳到实验室查看按法'
+      : '单击卡片电钢试听 · 点 ✓ 打卡 · 点 🎹 看按法';
   }
 
   function drawNextDrillBatch(playAutoSound) {
@@ -1413,7 +1752,7 @@
     if (isManual) {
       drillProgFill.classList.remove('paused');
       drillProgFill.style.width = '0%';
-      drillTimerTxt.textContent = '手动模式';
+      drillTimerTxt.textContent = '手动';
     }
   }
 
@@ -1423,7 +1762,7 @@
       if (drillPaused) {
         drillProgFill.classList.add('paused');
         var remPause = Math.max(0, Math.ceil((totalMs - pausedElapsedMs) / 1000));
-        drillTimerTxt.textContent = '已暂停 · 剩 ' + remPause + 's';
+        drillTimerTxt.textContent = '暂停 · ' + remPause + 's';
       } else {
         drillProgFill.classList.remove('paused');
         var elapsed = Date.now() - batchStartMs;
@@ -1434,7 +1773,7 @@
         var pct = Math.min(100, Math.max(0, (elapsed / totalMs) * 100));
         drillProgFill.style.width = pct.toFixed(2) + '%';
         var rem = Math.max(0, Math.ceil((totalMs - elapsed) / 1000));
-        drillTimerTxt.textContent = rem + 's 后换批';
+        drillTimerTxt.textContent = rem + 's';
       }
     }
     drillRaf = setTimeout(tickDrillTimer, 200);
@@ -1477,6 +1816,17 @@
   });
 
   drillStageEl.addEventListener('click', function (e) {
+    var labBtn = e.target.closest ? e.target.closest('[data-dlab]') : null;
+    if (labBtn) {
+      e.stopPropagation();
+      var lidx = parseInt(labBtn.getAttribute('data-dlab'), 10);
+      var targetChord = currentBatch[lidx];
+      if (!targetChord) return;
+      if (drillCfg.interval > 0 && !drillPaused) toggleDrillPause();
+      jumpToLabWithChord(targetChord.name);
+      return;
+    }
+
     var chk = e.target.closest ? e.target.closest('[data-dchk]') : null;
     var card = e.target.closest ? e.target.closest('[data-didx]') : null;
     if (!card) return;
@@ -1498,7 +1848,6 @@
 
   // 渲染练琴设置面板
   function renderDrillSettingsUI() {
-    // 1. 16 种和弦
     var thtml = '';
     CD.ALL_KEYS.forEach(function (k) {
       var spec = CD.CHORD_TYPES[k];
@@ -1508,13 +1857,11 @@
     });
     el('dsTypes').innerHTML = thtml;
 
-    // 2. 数量
     var counts = [1, 2, 3, 4, 6, 8, 12];
     el('dsCounts').innerHTML = counts.map(function (c) {
       return '<button class="ds-chip' + (drillCfg.count === c ? ' on' : '') + '" data-dcount="' + c + '">' + c + ' 个</button>';
     }).join('');
 
-    // 3. 间隔
     var ivls = [
       { v: 0, l: '手动翻页' }, { v: 3, l: '3秒' }, { v: 5, l: '5秒' }, { v: 10, l: '10秒' },
       { v: 30, l: '30秒' }, { v: 60, l: '1分钟' }, { v: 120, l: '2分钟' }, { v: 300, l: '5分钟' }, { v: 600, l: '10分钟' }
@@ -1523,7 +1870,6 @@
       return '<button class="ds-chip' + (drillCfg.interval === it.v ? ' on' : '') + '" data-divl="' + it.v + '">' + it.l + '</button>';
     }).join('');
 
-    // 4. 根音池
     var rmodes = [
       { v: 'all', l: '全 12 音' }, { v: 'white', l: '仅白键 (7音)' },
       { v: 'black', l: '仅黑键 (5音)' }, { v: 'custom', l: '自定义根音' }
@@ -1534,7 +1880,6 @@
     el('dsCustomRootWrap').style.display = drillCfg.rootMode === 'custom' ? 'block' : 'none';
     el('dsCustomRoot').value = drillCfg.rootList || '';
 
-    // 5. 升降记法与构成音
     el('dsSpelling').innerHTML =
       '<button class="ds-chip' + (drillCfg.accidental === 'flat' ? ' on' : '') + '" data-dacc="flat">降号 Db/Eb</button>' +
       '<button class="ds-chip' + (drillCfg.accidental === 'sharp' ? ' on' : '') + '" data-dacc="sharp">升号 C#/F#</button>' +
@@ -1564,7 +1909,7 @@
     if (dtype) {
       var pos = drillCfg.types.indexOf(dtype);
       if (pos !== -1) {
-        if (drillCfg.types.length <= 1) return; // 至少保留一种
+        if (drillCfg.types.length <= 1) return;
         drillCfg.types.splice(pos, 1);
       } else {
         drillCfg.types.push(dtype);
@@ -1640,10 +1985,16 @@
     drawNextDrillBatch(false);
   });
 
-  // 全局快捷键（自动适配当前所在标签页）
+  // 全局快捷键
   document.addEventListener('keydown', function (e) {
     var tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+    if (e.code === 'Escape' && isDrillFullscreen) {
+      e.preventDefault();
+      setDrillFullscreen(false);
+      return;
+    }
 
     if (activeTab === 'lab') {
       if (e.code === 'Space' && held.size) {
@@ -1661,16 +2012,35 @@
     }
   });
 
-  // ==================== 测试与自动化接口 ====================
+  // ==================== 测试与原生桥接接口 ====================
+  window.__handleBackPress = function () {
+    if (drillSettingsEl.classList.contains('open')) {
+      drillCfgBtn.click();
+      return 'closed';
+    }
+    if (metroPanelEl.classList.contains('open')) {
+      metroToggleBtn.click();
+      return 'closed';
+    }
+    if (isDrillFullscreen) {
+      setDrillFullscreen(false);
+      return 'closed';
+    }
+    return 'exit';
+  };
+
   window.__chordLab = {
     toggle: function (nameOrMidi) {
       var m = typeof nameOrMidi === 'number' ? nameOrMidi : CC.noteToMidi(nameOrMidi);
       if (m !== null) toggleMidi(m);
     },
+    lookup: function (expr, play) {
+      lookupIn.value = expr;
+      return applyLookupInput(!!play);
+    },
     clear: clearAll,
     recompute: recompute,
     getHeld: function () { return sortedMidis(); },
-    getHistory: function () { return history.slice(); },
     handleMidiMessage: handleMidiMessage,
     setSound: function (v) { labSoundOn = !!v; },
     setTonic: function (v) { tonicSel.value = String(v); onKeyChange(); },
@@ -1681,7 +2051,23 @@
   window.__chordDrill = {
     nextBatch: function () { drawNextDrillBatch(false); return currentBatch; },
     getBatch: function () { return currentBatch.slice(); },
-    getConfig: function () { return JSON.parse(JSON.stringify(drillCfg)); }
+    getConfig: function () { return JSON.parse(JSON.stringify(drillCfg)); },
+    setCount: function (n) {
+      drillCfg.count = n;
+      saveDrillCfg();
+      renderDrillSettingsUI();
+      drawNextDrillBatch(false);
+    },
+    setShowNotes: function (v) {
+      drillCfg.showNotes = !!v;
+      saveDrillCfg();
+      renderDrillSettingsUI();
+      renderDrillStage();
+    },
+    setFullscreen: setDrillFullscreen,
+    startMetronome: startMetronome,
+    stopMetronome: stopMetronome,
+    isMetronomeRunning: function () { return metroRunning; }
   };
 
   // ==================== 初始化 ====================
@@ -1706,10 +2092,10 @@
 
   buildKeyboard();
   applyWideMode(wideMode, true);
-  recompute(false);
-  renderHistory();
+  recompute();
   setMidiState('未连接');
 
+  syncMetroUI();
   renderDrillSettingsUI();
   drawNextDrillBatch(false);
   syncDrillTimerLoop();

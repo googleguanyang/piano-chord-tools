@@ -74,19 +74,30 @@ def bump_semver(tag, part="patch"):
 
 
 def run_self_checks():
-    print("[1/2] 正在运行前端和弦识别与 16 种和弦洗牌引擎测试 (Node.js)...")
+    print("[1/2] 正在运行前端和弦正反查、阿拉伯级数与 16 种洗牌引擎测试 (Node.js)...")
     web_dir = os.path.join(ROOT, "web").replace("\\", "/")
     js_test = (
         f"const assert=require('assert');"
         f"const CC=require('{web_dir}/chord-core.js');"
         f"const CD=require('{web_dir}/chord-drill.js');"
         f"assert.strictEqual(CC.identifyPcs(CC.parseNotes('D3 F#4 A4 C5'),CC.spellTable(0,'major')).results[0].name,'D7');"
+        f"assert.strictEqual(CC.analyzeKey(2,'m7',0,'major').degreeHtml,'2m7');"
+        f"assert.strictEqual(CC.analyzeKey(7,'7',0,'major').degreeHtml,'5<sup>7</sup>');"
+        f"assert.strictEqual(CC.analyzeKey(4,'7',0,'major').degreeHtml,'5<sup>7</sup>/6m');"
+        f"assert.strictEqual(CC.analyzeKey(8,'maj7',0,'major').degreeHtml,'♭6maj7');"
+        f"for(let r=0;r<12;r++){{for(const m of ['major','minor']){{const a=CC.analyzeKey(r,'7',0,m);assert(!/[IV]/.test(a.degreeHtml||''),'Roman numeral leftover: '+a.degreeHtml);}}}}"
+        f"for(const c of ['C7','D7','E7','F7','G7','A7','B7','Bb9','F6','D11','G13','C5']){{assert.strictEqual(CC.parseChordSymbol(c).name,c);}}"
+        f"assert.strictEqual(CC.parseChordSymbol('Ebm7b5').name,'Ebm7b5');"
+        f"assert.strictEqual(CC.parseChordSymbol('F/G').name,'F/G');"
+        f"assert.strictEqual(CC.parseChordSymbol('G7b9').quality,'7b9');"
+        f"assert.strictEqual(CC.parseChordSymbol('C6/9').quality,'6/9');"
+        f"assert.strictEqual(CC.parseChordSymbol('C E G Bb'),null);"
         f"assert.strictEqual(CD.ALL_KEYS.length,16);"
         f"const deck=CD.createDeck();"
         f"for(let i=0;i<10;i++){{const b=deck.nextBatch({{count:12,types:['maj7','m7']}});assert.strictEqual(new Set(b.map(x=>x.key)).size,12);}}"
     )
     run_cmd(["node", "-e", js_test])
-    print("      ✓ 前端核心测试通过")
+    print("      ✓ 前端核心测试通过（正反查、零罗马数字断言、无重复洗牌全部通过）")
 
     print("[2/2] 正在运行桌面和弦小窗无损自检 (Python)...")
     run_cmd([sys.executable, os.path.join(ROOT, "desktop-chordmini", "chord_mini.py"), "--selftest"])
