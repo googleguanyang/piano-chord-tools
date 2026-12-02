@@ -1,0 +1,169 @@
+name: Build & Publish Releases
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "Optional release tag (leave empty to build artifacts only)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  build-chordmini-win:
+    name: Windows · ChordMini (.exe)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyInstaller
+        run: pip install pyinstaller
+
+      - name: Run Python self-test
+        run: python desktop-chordmini/chord_mini.py --selftest
+
+      - name: Package single-file ChordMini-Windows-x64.exe
+        run: |
+          pyinstaller --noconsole --onefile --clean `
+            --name "ChordMini-Windows-x64" `
+            --icon "assets/icon.ico" `
+            --paths "desktop-chordmini" `
+            desktop-chordmini/chord_mini.py
+
+      - name: Smoke-test compiled ChordMini-Windows-x64.exe
+        run: .\dist\ChordMini-Windows-x64.exe --selftest
+
+      - name: Upload ChordMini Windows EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChordMini-Windows-x64
+          path: dist/ChordMini-Windows-x64.exe
+          if-no-files-found: error
+
+  build-chordlab-win:
+    name: Windows · ChordLab (.exe)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "desktop-chordlab/src-tauri -> target"
+
+      - name: Build single-file ChordLab-Windows-x64.exe via Tauri v2
+        working-directory: desktop-chordlab/src-tauri
+        run: npx --yes @tauri-apps/cli@2 build --no-bundle
+
+      - name: Stage ChordLab-Windows-x64.exe
+        run: Copy-Item "desktop-chordlab/src-tauri/target/release/chord-lab.exe" "ChordLab-Windows-x64.exe"
+
+      - name: Upload ChordLab Windows EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChordLab-Windows-x64
+          path: ChordLab-Windows-x64.exe
+          if-no-files-found: error
+
+  build-android:
+    name: Android · PianoChordTools (.apk)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Prepare Release Keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          KS_FILE="$RUNNER_TEMP/release.keystore"
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 --decode > "$KS_FILE"
+          else
+            keytool -genkeypair -v \
+              -keystore "$KS_FILE" \
+              -alias pianochords \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass pianochords123 \
+              -keypass pianochords123 \
+              -dname "CN=PianoChordTools, O=OpenSource, C=CN"
+          fi
+          echo "SIGNING_STORE_FILE=$KS_FILE" >> "$GITHUB_ENV"
+          echo "SIGNING_STORE_PASSWORD=${{ secrets.ANDROID_STORE_PASSWORD || 'pianochords123' }}" >> "$GITHUB_ENV"
+          echo "SIGNING_KEY_ALIAS=${{ secrets.ANDROID_KEY_ALIAS || 'pianochords' }}" >> "$GITHUB_ENV"
+          echo "SIGNING_KEY_PASSWORD=${{ secrets.ANDROID_KEY_PASSWORD || 'pianochords123' }}" >> "$GITHUB_ENV"
+
+      - name: Build Signed Release APK
+        working-directory: android
+        run: gradle assembleRelease --no-daemon
+
+      - name: Stage PianoChordTools-Android.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk PianoChordTools-Android.apk
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PianoChordTools-Android
+          path: PianoChordTools-Android.apk
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [build-chordmini-win, build-chordlab-win, build-android]
+    if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.tag_name != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all compiled packages
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Create / Update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag_name || github.ref_name }}
+          name: "钢琴和弦工具集 ${{ github.event.inputs.tag_name || github.ref_name }}"
+          generate_release_notes: true
+          body: |
+            ### 📦 开箱即用安装包下载（免环境配置）
+
+            | 平台 | 文件名 | 说明 |
+            | :--- | :--- | :--- |
+            | **Windows (64-bit)** | `ChordLab-Windows-x64.exe` | **和弦实验室**（免安装绿色单文件，双击即用，支持点键编曲、声部连接、电钢试听与 MIDI 键盘） |
+            | **Windows (64-bit)** | `ChordMini-Windows-x64.exe` | **和弦小窗**（免安装绿色单文件，无边框半透明置顶细条，支持 16 种和弦无重复洗牌抽卡） |
+            | **Android (7.0+)** | `PianoChordTools-Android.apk` | **安卓二合一练琴包**（内含「和弦实验室」宽键触屏版 + 「随机和弦练琴」谱架防息屏版，无任何敏感权限） |
+
+            > 💡 **提示**：Windows 首次运行未做商业数字签名的独立 `.exe` 时，若弹出 SmartScreen 提示，点击 **「更多信息」→「仍要运行」** 即可。
+          files: |
+            release-assets/ChordLab-Windows-x64.exe
+            release-assets/ChordMini-Windows-x64.exe
+            release-assets/PianoChordTools-Android.apk

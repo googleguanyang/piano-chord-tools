@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 4 White/Accent Keys inside 28..80 safe zone -->
+    <path android:fillColor="#EEF2F8" android:pathData="M28,31 h11 v46 h-11 z" />
+    <path android:fillColor="#6286FA" android:pathData="M41,31 h11 v46 h-11 z" />
+    <path android:fillColor="#EEF2F8" android:pathData="M54,31 h11 v46 h-11 z" />
+    <path android:fillColor="#6286FA" android:pathData="M67,31 h11 v46 h-11 z" />
+    <!-- 3 Black Keys -->
+    <path android:fillColor="#141925" android:pathData="M36,31 h8 v27 h-8 z" />
+    <path android:fillColor="#141925" android:pathData="M49,31 h8 v27 h-8 z" />
+    <path android:fillColor="#FFB454" android:pathData="M62,31 h8 v27 h-8 z" />
+</vector>

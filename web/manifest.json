@@ -1,0 +1,17 @@
+{
+  "name": "钢琴和弦工具集 · 和弦实验室 & 随机练琴",
+  "short_name": "和弦工具",
+  "description": "离线零依赖的和弦识别编曲实验室与 16 种随机和弦视奏练琴器",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f1117",
+  "theme_color": "#0f1117",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

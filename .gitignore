@@ -1,0 +1,24 @@
+# Python / PyInstaller
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.spec
+desktop-chordmini/chord_mini.json
+
+# Rust / Tauri
+desktop-chordlab/src-tauri/target/
+desktop-chordlab/src-tauri/gen/
+
+# Android / Gradle
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.keystore
+*.jks
+
+# Node / OS
+node_modules/
+.DS_Store
+Thumbs.db
