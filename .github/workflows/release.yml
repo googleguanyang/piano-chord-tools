@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: "Optional release tag (leave empty to build artifacts only)"
+        description: "Optional release tag (e.g. v1.0.1; leave empty to build artifacts only)"
         required: false
         default: ""
 
@@ -56,10 +56,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Inject SemVer from Git tag into Tauri config
+        shell: pwsh
+        run: |
+          $rawTag = "${{ github.event.inputs.tag_name || github.ref_name }}"
+          if ($rawTag -match '^v?(\d+\.\d+\.\d+)$') {
+            $ver = $Matches[1]
+            $confPath = "desktop-chordlab/src-tauri/tauri.conf.json"
+            $conf = Get-Content $confPath -Raw | ConvertFrom-Json
+            $conf.version = $ver
+            $conf | ConvertTo-Json -Depth 10 | Set-Content $confPath -Encoding UTF8
+            $cargoPath = "desktop-chordlab/src-tauri/Cargo.toml"
+            (Get-Content $cargoPath -Raw) -replace '(?m)^version\s*=\s*"[^"]+"', "version = `"$ver`"" | Set-Content $cargoPath -Encoding UTF8
+            Write-Host "Injected Tauri version: $ver"
+          }
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Set up Rust stable
         uses: dtolnay/rust-toolchain@stable
@@ -89,8 +104,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Inject SemVer & monotonic versionCode into Android Gradle
+        run: |
+          RAW_TAG="${{ github.event.inputs.tag_name || github.ref_name }}"
+          if [[ "$RAW_TAG" =~ ^v?([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            MAJ="${BASH_REMATCH[1]}"
+            MIN="${BASH_REMATCH[2]}"
+            PAT="${BASH_REMATCH[3]}"
+            VER="${MAJ}.${MIN}.${PAT}"
+            VCODE=$(( MAJ * 10000 + MIN * 100 + PAT ))
+            sed -i "s/versionCode = [0-9]\+/versionCode = ${VCODE}/" android/app/build.gradle.kts
+            sed -i "s/versionName = \"[^\"]\+\"/versionName = \"${VER}\"/" android/app/build.gradle.kts
+            echo "Injected Android versionName=${VER}, versionCode=${VCODE}"
+          fi
+
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: "temurin"
           java-version: "17"
@@ -160,9 +189,9 @@ jobs:
             | :--- | :--- | :--- |
             | **Windows (64-bit)** | `ChordLab-Windows-x64.exe` | **和弦实验室**（免安装绿色单文件，双击即用，支持点键编曲、声部连接、电钢试听与 MIDI 键盘） |
             | **Windows (64-bit)** | `ChordMini-Windows-x64.exe` | **和弦小窗**（免安装绿色单文件，无边框半透明置顶细条，支持 16 种和弦无重复洗牌抽卡） |
-            | **Android (7.0+)** | `PianoChordTools-Android.apk` | **安卓二合一练琴包**（内含「和弦实验室」宽键触屏版 + 「随机和弦练琴」谱架防息屏版，无任何敏感权限） |
+            | **Android (7.0+)** | `PianoChordTools-Android.apk` | **安卓二合一练琴包**（内含「和弦实验室」宽键触屏版 + 「随机和弦练琴」谱架防息屏版，可直接覆盖旧版升级） |
 
-            > 💡 **提示**：Windows 首次运行未做商业数字签名的独立 `.exe` 时，若弹出 SmartScreen 提示，点击 **「更多信息」→「仍要运行」** 即可。
+            > 💡 **提示**：Windows 首次运行独立 `.exe` 时，若弹出 SmartScreen 提示，点击 **「更多信息」→「仍要运行」** 即可。
           files: |
             release-assets/ChordLab-Windows-x64.exe
             release-assets/ChordMini-Windows-x64.exe

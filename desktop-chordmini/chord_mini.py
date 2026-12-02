@@ -205,6 +205,8 @@ def load_config():
 
 
 def save_config(cfg):
+    if cfg.get("_selftest"):
+        return
     out = {k: v for k, v in cfg.items() if not k.startswith("_")}
     try:
         with open(CONFIG_PATH, "w", encoding="utf-8") as f:
@@ -1262,6 +1264,8 @@ def main(argv=None):
         cfg["root_mode"] = "white"
     if args.title_debug:
         cfg["_title_debug"] = True
+    if args.selftest:
+        cfg["_selftest"] = True
 
     dpi_aware()
     ChordWindow(cfg, selftest=args.selftest).run()
