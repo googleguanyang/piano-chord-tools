@@ -75,6 +75,7 @@ piano-chord-tools/
 └── .github/workflows/    # GitHub Actions 云端自动编译打包与 Pages 部署流水线
 ```
 
-## 📄 开源协议
+## 📄 开源协议与致谢
 
-本项目基于 [MIT License](LICENSE) 开源，欢迎自由下载使用、分享或二次修改。
+- 本工具由 **DeepSeek + Gemini** 共同协作创造。
+- 本项目基于 [MIT License](LICENSE) 开源，欢迎自由下载使用、分享或二次修改。

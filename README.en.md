@@ -47,6 +47,7 @@ Grab the latest builds from **[Releases](../../releases/latest)**:
 
 ---
 
-## 📄 License
+## 📄 License & Credits
 
-Open-sourced under the [MIT License](LICENSE).
+- Co-created with **DeepSeek + Gemini**.
+- Open-sourced under the [MIT License](LICENSE).
