@@ -274,6 +274,7 @@
     background:#131722;border-left:2px solid var(--acc2);padding:6px 10px;border-radius:0 7px 7px 0;
   }
   .voicing-know b{color:var(--acc2);font-weight:650}
+  .voicing-sec-lbl{font-size:11.5px;color:var(--dim2);margin:7px 0 5px;display:flex;align-items:center;gap:6px}
   .voicing-list{display:flex;flex-wrap:wrap;gap:7px;align-items:stretch}
   .vchip{
     display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;
@@ -281,6 +282,9 @@
     padding:6px 11px;cursor:pointer;transition:.14s;text-align:left;
   }
   .vchip:hover{background:#202d54;border-color:var(--acc)}
+  .vchip.adv{border-style:dashed;border-color:#3a3552;background:#161524}
+  .vchip.adv:hover{background:#241e3c;border-color:var(--purp)}
+  .vchip.adv .vchip-tip{color:var(--purp);background:#221933;border-color:#49366a}
   .vchip-top{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:650;color:#e5ecff}
   .vchip-tip{font-size:10.5px;color:var(--acc2);background:#251e13;border:1px solid #48381d;padding:0 5px;border-radius:4px;font-weight:500}
   .vchip-notes{font-family:"SF Mono",Consolas,monospace;font-size:11.5px;color:var(--dim);letter-spacing:.3px}
@@ -643,6 +647,7 @@
           <option value="tap">🎹 点卡试听</option>
           <option value="auto">🔊 换批自动发声（仅单卡）</option>
         </select>
+        <button id="drillStyleBtn" title="切换发声方式：长琶音 / 柱式齐奏">≋ 长琶音</button>
         <button id="drillCfgBtn">⚙ 设置</button>
         <div class="spacer"></div>
         <span class="drill-meta" id="drillTimerTxt"></span>
@@ -1306,10 +1311,22 @@
         h += '<div class="voicing-box">';
         h += '<div class="voicing-know"><b>和声色彩：</b>' + esc(vInfo.knowledge) + '</div>';
         if (vInfo.voicings && vInfo.voicings.length) {
+          h += '<div class="voicing-sec-lbl">本和弦实用排列（点击上键并试听）</div>';
           h += '<div class="voicing-list">' + vInfo.voicings.map(function (v) {
             return '<button class="vchip" data-voicing="' + v.midis.join(',') +
                    '" title="点击直接按亮此排列并用长琶音试听">' +
                    '<span class="vchip-top">' + esc(v.name) +
+                   '<span class="vchip-tip">' + esc(v.tip) + '</span></span>' +
+                   '<span class="vchip-notes">' + v.notes.map(esc).join(' · ') + '</span>' +
+                   '</button>';
+          }).join('') + '</div>';
+        }
+        if (vInfo.advanced && vInfo.advanced.length) {
+          h += '<div class="voicing-sec-lbl">✨ 进阶色彩延伸（点击试听音响，不改变当前和弦）</div>';
+          h += '<div class="voicing-list">' + vInfo.advanced.map(function (v) {
+            return '<button class="vchip adv" data-adv-voicing="' + v.midis.join(',') +
+                   '" title="点击直接用长琶音试听该进阶色彩排列">' +
+                   '<span class="vchip-top">🔊 ' + esc(v.name) +
                    '<span class="vchip-tip">' + esc(v.tip) + '</span></span>' +
                    '<span class="vchip-notes">' + v.notes.map(esc).join(' · ') + '</span>' +
                    '</button>';
@@ -1359,6 +1376,13 @@
   }
 
   outEl.addEventListener('click', function (e) {
+    var advBtn = e.target.closest ? e.target.closest('[data-adv-voicing]') : null;
+    if (advBtn) {
+      var advRaw = advBtn.getAttribute('data-adv-voicing') || '';
+      var advMs = advRaw.split(',').map(function (x) { return parseInt(x, 10); }).filter(function (x) { return !isNaN(x); });
+      if (advMs.length) playChordForced(advMs, 'arp');
+      return;
+    }
     var vBtn = e.target.closest ? e.target.closest('[data-voicing]') : null;
     if (!vBtn) return;
     var raw = vBtn.getAttribute('data-voicing') || '';
@@ -1584,6 +1608,7 @@
     spelling: 'auto',
     showNotes: false,
     soundMode: 'mute',
+    playStyle: 'arp',
     bpm: 80,
     beatsPerBar: 4
   };
@@ -1763,6 +1788,7 @@
   var drillPauseBtn   = el('drillPauseBtn');
   var drillNextBtn    = el('drillNextBtn');
   var drillSoundSel   = el('drillSoundSel');
+  var drillStyleBtn   = el('drillStyleBtn');
   var drillCfgBtn     = el('drillCfgBtn');
   var drillSettingsEl = el('drillSettings');
   var drillTimerTxt   = el('drillTimerTxt');
@@ -1778,6 +1804,16 @@
   var ivlSecVal       = el('ivlSecVal');
 
   drillSoundSel.value = drillCfg.soundMode || 'mute';
+  if (drillCfg.playStyle !== 'block' && drillCfg.playStyle !== 'arp') drillCfg.playStyle = 'arp';
+
+  function syncDrillStyleBtn() {
+    var isMute = drillCfg.soundMode === 'mute';
+    drillStyleBtn.style.display = isMute ? 'none' : '';
+    var isBlock = drillCfg.playStyle === 'block';
+    drillStyleBtn.textContent = isBlock ? '▶ 柱式' : '≋ 长琶音';
+    drillStyleBtn.classList.toggle('on', isBlock);
+  }
+  syncDrillStyleBtn();
 
   function formatSec(sec) {
     var s = Math.max(0, Math.round(sec || 0));
@@ -1843,7 +1879,7 @@
     pausedElapsedMs = 0;
     renderDrillStage();
     if (playAutoSound && drillCfg.soundMode === 'auto' && currentBatch.length === 1) {
-      playChordForced(currentBatch[0].midis, 'arp');
+      playChordForced(currentBatch[0].midis, drillCfg.playStyle || 'arp');
     }
   }
 
@@ -1920,9 +1956,17 @@
     setDrillFullscreen(false);
   });
 
-  function onIntervalSliderInput() {
+  function applyIntervalFromSlider(source) {
     var m = parseInt(ivlMinSlider.value, 10) || 0;
     var s = parseInt(ivlSecSlider.value, 10) || 0;
+    // 分钟与秒数互斥二选一：动了一个(>0)，另一个自动归零
+    if (source === 'min' && m > 0) {
+      s = 0;
+      ivlSecSlider.value = '0';
+    } else if (source === 'sec' && s > 0) {
+      m = 0;
+      ivlMinSlider.value = '0';
+    }
     drillCfg.interval = m * 60 + s;
     drillPaused = false;
     batchStartMs = Date.now();
@@ -1932,14 +1976,25 @@
     syncDrillButtons();
     renderDrillStage();
   }
-  ivlMinSlider.addEventListener('input', onIntervalSliderInput);
-  ivlSecSlider.addEventListener('input', onIntervalSliderInput);
+  ivlMinSlider.addEventListener('input', function () { applyIntervalFromSlider('min'); });
+  ivlSecSlider.addEventListener('input', function () { applyIntervalFromSlider('sec'); });
+
+  drillStyleBtn.addEventListener('click', function () {
+    drillCfg.playStyle = (drillCfg.playStyle === 'block') ? 'arp' : 'block';
+    saveDrillCfg();
+    syncDrillStyleBtn();
+    if (drillCfg.soundMode !== 'mute' && currentBatch.length) {
+      playChordForced(currentBatch[0].midis, drillCfg.playStyle);
+    }
+  });
+
   drillSoundSel.addEventListener('change', function () {
     drillCfg.soundMode = drillSoundSel.value;
     saveDrillCfg();
+    syncDrillStyleBtn();
     renderDrillStage();
     if (drillCfg.soundMode !== 'mute' && currentBatch.length) {
-      playChordForced(currentBatch[0].midis, 'arp');
+      playChordForced(currentBatch[0].midis, drillCfg.playStyle || 'arp');
     }
   });
   drillCfgBtn.addEventListener('click', function () {
@@ -1967,7 +2022,7 @@
     if (!chord) return;
 
     if (drillCfg.soundMode !== 'mute') {
-      playChordForced(chord.midis, 'arp');
+      playChordForced(chord.midis, drillCfg.playStyle || 'arp');
     }
   });
 

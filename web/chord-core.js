@@ -909,13 +909,54 @@
       ];
     }
 
-    var voicings = specs.map(function (sp) {
+    var rootName = t[((rootPc % 12) + 12) % 12];
+    var advSpecs = [];
+    if (q === '') {
+      advSpecs = [
+        { name: rootName + 'add9 流行开放', tip: '加9音', iv: [0, 7, 14, 16, 19] },
+        { name: rootName + '6/9 爵士微甜', tip: '加6/9音', iv: [0, 12, 16, 21, 26] }
+      ];
+    } else if (q === 'm') {
+      advSpecs = [
+        { name: rootName + 'madd9 抒情', tip: '加9音', iv: [0, 7, 14, 15, 19] },
+        { name: rootName + 'm11 空灵', tip: '加11音', iv: [0, 7, 15, 17, 19] }
+      ];
+    } else if (q === 'maj7') {
+      advSpecs = [
+        { name: rootName + 'maj9 都市', tip: '加9音', iv: [0, 7, 11, 14, 16] },
+        { name: rootName + 'maj13 R&B', tip: '加6/9音', iv: [0, 11, 16, 21, 26] }
+      ];
+    } else if (q === 'm7') {
+      advSpecs = [
+        { name: rootName + 'm9 柔和', tip: '加9音', iv: [0, 7, 10, 14, 15] },
+        { name: rootName + 'm11 现代', tip: '四度堆叠', iv: [0, 10, 15, 17, 19] }
+      ];
+    } else if (q === '7') {
+      advSpecs = [
+        { name: rootName + '13 丝滑属十三', tip: '爵士/流行', iv: [0, 10, 16, 21, 26] },
+        { name: rootName + '7♭9♭13 变化属', tip: '强力解决', iv: [0, 10, 16, 20, 25] }
+      ];
+    } else if (q === 'sus4' || q === '7sus4') {
+      advSpecs = [
+        { name: rootName + '9sus4 高级悬空', tip: '加9音', iv: [0, 7, 10, 14, 17] }
+      ];
+    } else if (q === 'm7b5') {
+      advSpecs = [
+        { name: rootName + 'm11b5 深邃', tip: '加11音', iv: [0, 10, 15, 18, 29] }
+      ];
+    }
+
+    var mapSpec = function (sp) {
       var midis = makeVoicingMidis(rootPc, sp.iv);
       var notes = midis.map(function (m) { return t[((m % 12) + 12) % 12]; });
       return { name: sp.name, tip: sp.tip, midis: midis, notes: notes };
-    });
+    };
 
-    return { knowledge: knowledge, voicings: voicings };
+    return {
+      knowledge: knowledge,
+      voicings: specs.map(mapSpec),
+      advanced: advSpecs.map(mapSpec)
+    };
   }
 
   var API = {
