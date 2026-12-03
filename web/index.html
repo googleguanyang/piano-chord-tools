@@ -782,14 +782,14 @@
         <div class="spacer"></div>
         <span class="drill-meta" id="drillTimerTxt"></span>
         <span class="wake-pill" id="wakeBadge" style="display:none">☀ 常亮</span>
-        <button id="drillMiniBtn" style="display:none" title="一键切换为无边框置顶迷你悬浮窗（按 Esc 还原）">📌 迷你小窗</button>
+        <button id="drillMiniBtn" style="display:none" title="一键切换为无边框置顶迷你悬浮窗（点击右上角 ⤢ 还原）">📌 迷你小窗</button>
         <button id="drillFsBtn" class="primary" title="进入大字号谱架全屏（快捷键 F）">⛶ 全屏看谱</button>
       </div>
 
       <!-- 桌面迷你悬浮窗右上角微按钮（悬停显示） -->
       <div class="mini-fab" id="miniFab">
         <button id="miniLayoutBtn" title="切换排列：竖排 / 双列 / 横排">⊞</button>
-        <button id="miniExitBtn" title="还原完整主界面（Esc）">⤢</button>
+        <button id="miniExitBtn" title="还原完整主界面">⤢</button>
       </div>
 
       <!-- 极简番茄专注/休息设置面板 -->
@@ -2251,6 +2251,7 @@
     el('dsCustomRoot').value = drillCfg.rootList || '';
 
     el('dsSpelling').innerHTML =
+      '<button class="ds-chip' + (drillCfg.accidental === 'practical' ? ' on' : '') + '" data-dacc="practical" title="大/属和弦用降号(Db/Eb/Gb/Ab/Bb)，小/减和弦用常用记法(C#m/F#m/G#m/Ebm/Bbm)">实战常用</button>' +
       '<button class="ds-chip' + (drillCfg.accidental === 'flat' ? ' on' : '') + '" data-dacc="flat">降号 Db/Eb</button>' +
       '<button class="ds-chip' + (drillCfg.accidental === 'sharp' ? ' on' : '') + '" data-dacc="sharp">升号 C#/F#</button>' +
       '<button class="ds-chip' + (drillCfg.accidental === 'mixed' ? ' on' : '') + '" data-dacc="mixed">升降混合</button>' +
@@ -2777,10 +2778,7 @@
   });
   document.addEventListener('keydown', function (e) {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
-    if (e.key === 'Escape' && isDesktopMini) {
-      e.preventDefault();
-      setDesktopMini(false);
-    } else if ((e.key === 't' || e.key === 'T') && activeTab === 'drill' && pomoCfg.enabled) {
+    if ((e.key === 't' || e.key === 'T') && activeTab === 'drill' && pomoCfg.enabled) {
       e.preventDefault();
       togglePomoPause();
     }

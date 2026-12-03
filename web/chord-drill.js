@@ -100,8 +100,18 @@
     return out;
   }
 
-  function resolveRootForPc(pc, accidental, rngFn) {
+  var MINOR_LIKE_TYPES = {
+    min: 1, m7: 1, m9: 1, m6: 1, m7b5: 1, dim: 1, dim7: 1, mMaj7: 1
+  };
+  var PRACTICAL_MINOR = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'];
+  var PRACTICAL_MAJOR = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+
+  function resolveRootForPc(pc, accidental, rngFn, ctype) {
     var rand = rngFn || Math.random;
+    if (accidental === 'practical') {
+      var tbl = MINOR_LIKE_TYPES[ctype] ? PRACTICAL_MINOR : PRACTICAL_MAJOR;
+      return parseNote(tbl[pc]);
+    }
     if (accidental === 'flat') return parseNote(FLAT[pc]);
     if (accidental === 'mixed') {
       var pickFlat = rand() < 0.5;
@@ -254,9 +264,9 @@
           for (var c = 0; c < customParsed.length; c++) {
             if (customParsed[c].pc === chosen.pc) { match = customParsed[c]; break; }
           }
-          rootObj = match || resolveRootForPc(chosen.pc, accidental, rand);
+          rootObj = match || resolveRootForPc(chosen.pc, accidental, rand, chosen.type);
         } else {
-          rootObj = resolveRootForPc(chosen.pc, accidental, rand);
+          rootObj = resolveRootForPc(chosen.pc, accidental, rand, chosen.type);
         }
 
         var preferFlat = (accidental === 'flat') || (rootObj.acc < 0) || (rootObj.li === 3 && rootObj.acc === 0);

@@ -14,7 +14,7 @@
     或 pythonw chord_mini.py
     或 python chord_mini.py --interval 1.5 --types min,m7 --accidental flat
 
-快捷键：空格 暂停/继续 · F5 立刻换一批 · Esc 退出
+快捷键：空格 暂停/继续 · F5 立刻换一批（右键菜单点击退出）
 鼠标：左键单击某行打卡 · 左键双击立刻换一批 · 拖动移动 · 四边/四角缩放 · 右键菜单
 """
 
@@ -198,7 +198,7 @@ def load_config():
         cfg["interval"] = DEFAULTS["interval"]
     types = [t for t in (cfg.get("types") or []) if t in CHORD_TYPES]
     cfg["types"] = types or list(DEFAULTS["types"])
-    if cfg.get("accidental") not in ("sharp", "flat", "mixed"):
+    if cfg.get("accidental") not in ("sharp", "flat", "mixed", "practical"):
         cfg["accidental"] = "sharp"
     if cfg.get("spelling") not in ("auto", "simple"):
         cfg["spelling"] = "auto"
@@ -344,7 +344,6 @@ class ChordWindow:
         self.root.bind("<Button-3>", self._open_panel)
         self.root.bind("<Motion>", self.on_motion)
         self.root.bind("<Configure>", self.on_configure)
-        self.root.bind("<Escape>", lambda e: self.quit())
         self.root.bind("<space>", lambda e: self.toggle_pause())
         self.root.bind("<F5>", lambda e: self.flip())
         self.root.bind("<KeyPress-t>", lambda e: self.toggle_pomo_pause())
@@ -371,7 +370,7 @@ class ChordWindow:
         if selftest:
             self.root.after(700, lambda: self.root.event_generate("<space>"))
             self.root.after(1200, lambda: self.root.event_generate("<space>"))
-            self.root.after(1700, lambda: self.root.event_generate("<Escape>"))
+            self.root.after(1700, self.quit)
 
     # ── 行 ───────────────────────────────────────────────
     @property
@@ -990,12 +989,18 @@ class ChordWindow:
         self.roots = roots
         self.refill_bag()
 
-    def _resolve_root_for_accidental(self, root):
-        """在 mixed 模式下，黑键根音随机选升号或降号拼写。"""
+    def _resolve_root_for_accidental(self, root, ctype=None):
+        """按当前升降号模式解析黑键根音拼写（支持 mixed 与 practical 实战常用）。"""
         acc = self.cfg.get("accidental", "sharp")
+        pc = root[2]
+        if acc == "practical":
+            if ctype in ("min", "m7", "m9", "m6", "m7b5", "dim", "dim7", "mMaj7"):
+                tbl = ("C", "C#", "D", "Eb", "E", "F", "F#", "G", "G#", "A", "Bb", "B")
+            else:
+                tbl = ("C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B")
+            return parse_note(tbl[pc])
         if acc != "mixed":
             return root
-        pc = root[2]
         if SHARP[pc] in BLACK_KEYS:
             return parse_note(random.choice((SHARP[pc], FLAT[pc])))
         return root
@@ -1041,7 +1046,7 @@ class ChordWindow:
                 skipped.append(item)
                 continue
             picked_keys.add(key)
-            picks.append((self._resolve_root_for_accidental(item[0]), item[1]))
+            picks.append((self._resolve_root_for_accidental(item[0], item[1]), item[1]))
 
         if skipped:
             self.bag.extend(skipped)
@@ -1462,6 +1467,7 @@ class ChordWindow:
         head("升降号 / 构成音")
         rr = row()
         var_acc = tk.StringVar(value=self.cfg["accidental"])
+        rad(rr, "实战常用", var_acc, "practical", lambda: self.set_accidental("practical"))
         rad(rr, "升号 C#", var_acc, "sharp", lambda: self.set_accidental("sharp"))
         rad(rr, "降号 Db", var_acc, "flat", lambda: self.set_accidental("flat"))
         rad(rr, "混合随机", var_acc, "mixed", lambda: self.set_accidental("mixed"))
@@ -1744,7 +1750,7 @@ class ChordWindow:
         self._save()
 
     def set_accidental(self, val):
-        if val not in ("sharp", "flat", "mixed"):
+        if val not in ("sharp", "flat", "mixed", "practical"):
             return
         self.cfg["accidental"] = val
         pcs = [r[2] for r, _t in self.current]
@@ -1752,7 +1758,7 @@ class ChordWindow:
         if self.current:
             mapping = {r[2]: r for r in self.roots}
             self.current = [
-                (self._resolve_root_for_accidental(mapping.get(pc, old)), t)
+                (self._resolve_root_for_accidental(mapping.get(pc, old), t), t)
                 for (old, t), pc in zip(self.current, pcs)
             ]
         self.refresh_current()
@@ -1880,7 +1886,7 @@ def main(argv=None):
                    help="同时竖排显示的和弦个数 1-12，默认 1")
     p.add_argument("--types", default=None,
                    help="逗号分隔：" + ",".join(CHORD_TYPES))
-    p.add_argument("--accidental", choices=("sharp", "flat", "mixed"), default=None,
+    p.add_argument("--accidental", choices=("sharp", "flat", "mixed", "practical"), default=None,
                    help="升降号记法：sharp / flat / mixed")
     p.add_argument("--spelling", choices=("auto", "simple"), default=None,
                    help="auto 理论正确拼写（默认）/ simple 简单等音")
