@@ -59,6 +59,22 @@ DONE_FG = "#384454"
 NOTES_FG = "#6f7f93"
 PROG_RUN = "#3c6391"
 PROG_PAUSE = "#e3b341"
+POMO_WORK_BAR_BG = "#162842"
+POMO_WORK_FILL = "#244573"
+POMO_WORK_FG = "#8cc8ff"
+BREAK_WIN_BG = "#0c2920"
+BREAK_CHORD_FG = "#3e705e"
+BREAK_NOTES_FG = "#2f5749"
+POMO_BREAK_BAR_BG = "#164f3c"
+POMO_BREAK_FILL = "#25785c"
+POMO_BREAK_FG = "#b2ffe4"
+POMO_BREAK_BORDER = "#39d996"
+POMO_PAUSE_BAR_BG = "#3b2a0e"
+POMO_PAUSE_FILL = "#5c4114"
+POMO_PAUSE_FG = "#f7c948"
+POMO_PAUSE_BORDER = "#d49b27"
+SEP_COLOR = "#1b2636"
+BREAK_SEP_COLOR = "#164234"
 DEFAULT_FONT = "Microsoft YaHei UI"
 PANEL_BG, PANEL_FG = "#1b2330", "#e6edf3"
 
@@ -93,6 +109,11 @@ DEFAULTS = {
     "opacity": 0.85,            # 窗口不透明度
     "hover_solid": True,        # 鼠标移入时变清晰
     "focus_on_hover": True,     # 鼠标移入时激活窗口（保证第一次点击不被吞）
+    "layout": "vertical",       # vertical 竖排 | horizontal 横排长条
+    "pomo_enabled": False,      # 是否开启极简番茄计时器（纯视觉静音）
+    "pomo_pos": "top",          # top 顶部 | bottom 底部
+    "pomo_work": 25,            # 专注分钟数
+    "pomo_break": 5,            # 休息分钟数
 }
 
 _MUTEX_HANDLE = None
@@ -187,8 +208,8 @@ def load_config():
         cfg["count"] = max(1, min(12, int(cfg.get("count") or 1)))
     except Exception:
         cfg["count"] = 1
-    cfg["width"] = max(160, int(cfg.get("width") or 420))
-    cfg["height"] = max(90, int(cfg.get("height") or 180))
+    cfg["width"] = max(50, int(cfg.get("width") or 420))
+    cfg["height"] = max(34, int(cfg.get("height") or 180))
     try:
         cfg["opacity"] = min(1.0, max(0.3, float(cfg.get("opacity", 1.0))))
     except Exception:
@@ -219,7 +240,7 @@ class ChordWindow:
     SECONDS = (0.5, 1.0, 2.0, 3.0, 5.0, 10.0, 15.0, 30.0)
     MINUTES = (60.0, 120.0, 300.0, 600.0, 900.0, 1800.0, 3600.0)
     COUNTS = (1, 2, 3, 4, 6, 8, 12)
-    SIZES = (("小", 220, 100), ("中", 420, 180), ("大", 720, 300))
+    POMO_PRESETS = ((15, 3), (25, 5), (45, 10))
 
     def __init__(self, cfg, roots=None, selftest=False):
         import tkinter as tk
@@ -234,6 +255,21 @@ class ChordWindow:
         self.timer = None
         self._prog_job = None
         self._next_tick_at = 0.0
+        self.pomo_phase = "work"     # "work" | "break"
+        self.pomo_paused = False
+        self.pomo_remaining = max(1, int(cfg.get("pomo_work", 25))) * 60.0
+        self._pomo_last_ts = time.monotonic()
+        self._pomo_job = None
+        self._pomo_flash_job = None
+        self._pomo_paused_chords = False
+        self._pomo_rect = None
+        self._pomo_reset_rect = None
+        self._pomo_skip_rect = None
+        self._press_in_pomo = False
+        self._press_in_pomo_reset = False
+        self._press_in_pomo_skip = False
+        self._pomo_drawn_text = ""
+        self._pomo_drawn_text_fits = True
         self._edge = None
         self._geo0 = (0, 0, 0, 0)
         self._px = self._py = 0
@@ -260,11 +296,8 @@ class ChordWindow:
         if cfg.get("topmost", True):
             self.root.attributes("-topmost", True)
 
-        w, h = cfg["width"], cfg["height"]
-        n_rows = max(1, int(cfg.get("count", 1)))
-        if n_rows > 1 and h < 120 * n_rows:
-            h = min(120 * n_rows, int(self.root.winfo_screenheight() * 0.92))
-            cfg["height"] = h
+        w, h = max(50, int(cfg["width"])), max(34, int(cfg["height"]))
+        self.row_count = max(1, int(cfg.get("count", 1)))
 
         vx0, vy0, vx1, vy1 = virtual_screen_bounds(self.root)
         x, y = cfg.get("x"), cfg.get("y")
@@ -287,13 +320,20 @@ class ChordWindow:
         self.prog_canvas.pack(side="top", fill="x")
         self._prog_bar = self.prog_canvas.create_rectangle(0, 0, 0, 2, fill=PROG_RUN, width=0)
 
-        self.rows_box = tk.Frame(self.frame, bg=BG, bd=0, highlightthickness=0)
-        self.rows_box.pack(side="top", fill="both", expand=True)
+        # 主和弦画布（单 Canvas 直绘和弦与番茄条，零嵌套留白与挤压，缩放丝滑）
+        self.canvas = tk.Canvas(self.frame, width=1, height=1, bg=BG, bd=0, highlightthickness=0)
+        self.canvas.pack(side="top", fill="both", expand=True)
+        self._bind_enter_leave(self.canvas)
 
-        self.font = tkfont.Font(family=cfg["font"], size=64)
-        self.notes_font = tkfont.Font(family=cfg["font"], size=11)
+        self.font = tkfont.Font(family=cfg["font"], size=-64, weight="bold")
+        self.notes_font = tkfont.Font(family=cfg["font"], size=-14)
+        self.pomo_font = tkfont.Font(family=cfg["font"], size=-12, weight="bold")
+        self.pomo_sub_font = tkfont.Font(family=cfg["font"], size=-10, weight="bold")
+        self.pomo_btn_font = tkfont.Font(family=cfg["font"], size=-12)
         self._type_vars = {k: tk.BooleanVar(value=k in cfg["types"]) for k in CHORD_TYPES}
+
         self._build_rows(cfg.get("count", 1))
+        self._apply_pomo_bar_layout()
         self._apply_alpha()
 
         # 事件绑定（鼠标事件只绑在顶层窗口上；子控件会冒泡）
@@ -307,6 +347,8 @@ class ChordWindow:
         self.root.bind("<Escape>", lambda e: self.quit())
         self.root.bind("<space>", lambda e: self.toggle_pause())
         self.root.bind("<F5>", lambda e: self.flip())
+        self.root.bind("<KeyPress-t>", lambda e: self.toggle_pomo_pause())
+        self.root.bind("<KeyPress-T>", lambda e: self.toggle_pomo_pause())
         self.root.bind("<Enter>", self.on_enter)
         self.root.bind("<Leave>", self.on_leave)
 
@@ -318,6 +360,9 @@ class ChordWindow:
         self.refill_bag()
         self.tick()
         self._start_progress_loop()
+        self._pomo_update_badge()
+        if self.cfg.get("pomo_enabled", False):
+            self._pomo_start_loop()
         try:
             self.root.focus_force()
         except Exception:
@@ -338,38 +383,256 @@ class ChordWindow:
         widget.bind("<Enter>", self.on_enter)
         widget.bind("<Leave>", self.on_leave)
 
-    def _build_rows(self, n):
-        for box, _lb, _nlb in self.rows:
-            box.destroy()
-        self.rows = []
-        show_notes = bool(self.cfg.get("show_notes", False))
-        for _ in range(max(1, int(n))):
-            box = self.tk.Frame(self.rows_box, bg=BG, bd=0, highlightthickness=0)
-            box.pack(fill="both", expand=True)
-            inner = self.tk.Frame(box, bg=BG, bd=0, highlightthickness=0)
-            inner.place(relx=0.5, rely=0.5, anchor="center")
-            lb = self.tk.Label(inner, text="", bg=BG, fg=DEFAULT_FG,
-                               font=self.font, bd=0, highlightthickness=0)
-            lb.pack(side="top")
-            nlb = self.tk.Label(inner, text="", bg=BG, fg=NOTES_FG,
-                                font=self.notes_font, bd=0, highlightthickness=0)
-            if show_notes:
-                nlb.pack(side="top")
-            for w in (box, inner, lb, nlb):
-                self._bind_enter_leave(w)
-            self.rows.append((box, lb, nlb))
+    def _grid_dims(self):
+        """返回当前布局的 (列数, 行数)。"""
+        n = max(1, len(self.rows))
+        layout = self.cfg.get("layout", "vertical")
+        if layout == "horizontal":
+            return n, 1
+        if layout == "grid" and n > 1:
+            return 2, (n + 1) // 2
+        return 1, n
 
-    def _row_index_at_y(self, y_root):
-        """根据屏幕纵坐标判断点中了第几行。"""
+    def _build_rows(self, n):
+        self.row_count = max(1, int(n))
+        self.rows = [None] * self.row_count
+
+    def _layout_regions(self, cw, ch):
+        """将画布精确切分为 (chord_rect, pomo_rect)，优先保证番茄时间与按钮清晰不缩水。"""
+        if not self.cfg.get("pomo_enabled", False):
+            return (0.0, 0.0, float(cw), float(ch)), None
+        pos = self.cfg.get("pomo_pos", "top")
+        horiz = (self.cfg.get("layout", "vertical") == "horizontal")
+        if horiz:
+            pomo_w = max(72.0, min(132.0, round(cw * 0.25)))
+            pomo_w = min(pomo_w, max(54.0, cw * 0.48))
+            if pos == "top":
+                return (pomo_w, 0.0, float(cw), float(ch)), (0.0, 0.0, pomo_w, float(ch))
+            return (0.0, 0.0, float(cw) - pomo_w, float(ch)), (float(cw) - pomo_w, 0.0, float(cw), float(ch))
+        # 竖排 / 双列：宽窗单行 28px，窄窗自动双行 40px（第 1 行时间 + 第 2 行 ⏸ ↺ ⏭ 按钮）
+        target_h = 28.0 if cw >= 156.0 else 40.0
+        pomo_h = min(target_h, max(28.0, ch * 0.55))
+        if pos == "top":
+            return (0.0, pomo_h, float(cw), float(ch)), (0.0, 0.0, float(cw), pomo_h)
+        return (0.0, 0.0, float(cw), float(ch) - pomo_h), (0.0, float(ch) - pomo_h, float(cw), float(ch))
+
+    def _fit_single_line_font(self, font_obj, text, max_w, max_h, min_px=8, max_px=18):
+        """像素级二分缩字，保证单行番茄文本严格不超出可用宽高。"""
+        cap_h = max(min_px, min(max_px, int(max_h * 0.78)))
+        lo, hi = min_px, cap_h
+        best = min_px
+        while lo <= hi:
+            mid = (lo + hi) // 2
+            font_obj.configure(size=-mid)
+            if font_obj.measure(text) <= max_w:
+                best = mid
+                lo = mid + 1
+            else:
+                hi = mid - 1
+        font_obj.configure(size=-best)
+        return best, font_obj.measure(text) <= max_w + 1
+
+    def _draw_pomo_region(self, pomo_rect):
+        """在主画布内直接绘制番茄条：状态强反差底色 + 动态进度底纹 + 三档自适应排版。"""
+        self._pomo_rect = pomo_rect
+        self._pomo_reset_rect = None
+        self._pomo_skip_rect = None
+        if not pomo_rect:
+            self._pomo_drawn_text = ""
+            self._pomo_drawn_text_fits = True
+            return
+
+        x0, y0, x1, y1 = pomo_rect
+        pw = max(1.0, x1 - x0)
+        ph = max(1.0, y1 - y0)
+        horiz = (self.cfg.get("layout", "vertical") == "horizontal")
+        is_break = (self.pomo_phase == "break")
+
+        if self.pomo_paused:
+            bar_bg, fill_bg, fg = POMO_PAUSE_BAR_BG, POMO_PAUSE_FILL, POMO_PAUSE_FG
+        elif is_break:
+            bar_bg, fill_bg, fg = POMO_BREAK_BAR_BG, POMO_BREAK_FILL, POMO_BREAK_FG
+        else:
+            bar_bg, fill_bg, fg = POMO_WORK_BAR_BG, POMO_WORK_FILL, POMO_WORK_FG
+
+        total_sec = max(60.0, int(self.cfg.get("pomo_break" if is_break else "pomo_work", 5 if is_break else 25)) * 60.0)
+        ratio = max(0.0, min(1.0, self.pomo_remaining / total_sec))
+
+        # 番茄条底色 + 实时缩短的进度底纹
+        self.canvas.create_rectangle(x0, y0, x1, y1, fill=bar_bg, width=0)
+        if ratio > 0.005:
+            self.canvas.create_rectangle(x0, y0, x0 + pw * ratio, y1, fill=fill_bg, width=0)
+
+        # 与和弦区之间的清晰分隔线
+        pos = self.cfg.get("pomo_pos", "top")
+        div_col = POMO_BREAK_BORDER if is_break else (POMO_PAUSE_BORDER if self.pomo_paused else "#2b4d78")
+        if horiz:
+            dx = x1 - 1 if pos == "top" else x0
+            self.canvas.create_line(dx, y0, dx, y1, fill=div_col, width=1)
+        else:
+            dy = y1 - 1 if pos == "top" else y0
+            self.canvas.create_line(x0, dy, x1, dy, fill=div_col, width=1)
+
+        t_str = self._fmt_pomo(self.pomo_remaining)
+        cx = (x0 + x1) * 0.5
+        cy = (y0 + y1) * 0.5
+
+        # 档位 1：宽裕单行（非横排且宽度 >= 156px，左时间 + 右 ⏸ ↺ ⏭）
+        if (not horiz) and pw >= 156.0 and ph >= 20.0:
+            btn_zone = 62.0
+            avail_w = max(20.0, pw - btn_zone - 12.0)
+            if self.pomo_paused:
+                label = f"暂停 {t_str}" if not is_break else f"休停 {t_str}"
+            else:
+                label = f"休息 {t_str}" if is_break else f"专注 {t_str}"
+            px, fits = self._fit_single_line_font(self.pomo_font, label, avail_w, ph, min_px=10, max_px=14)
+            self.canvas.create_text(
+                x0 + 8.0, cy, text=label, fill=fg, font=self.pomo_font, anchor="w",
+            )
+            self.pomo_btn_font.configure(size=-max(10, min(14, px)))
+            pause_icon = "▶" if self.pomo_paused else "⏸"
+            self.canvas.create_text(
+                x1 - 50.0, cy, text=pause_icon, fill=fg, font=self.pomo_btn_font, anchor="center",
+            )
+            self.canvas.create_text(
+                x1 - 31.0, cy, text="↺", fill=fg, font=self.pomo_btn_font, anchor="center",
+            )
+            self.canvas.create_text(
+                x1 - 12.0, cy, text="⏭", fill=fg, font=self.pomo_btn_font, anchor="center",
+            )
+            self._pomo_reset_rect = (x1 - 40.5, y0, x1 - 21.5, y1)
+            self._pomo_skip_rect = (x1 - 21.5, y0, x1, y1)
+            self._pomo_drawn_text = label
+            self._pomo_drawn_text_fits = fits
+            return
+
+        # 档位 2：窄窗 & 横排侧栏统一双行模式（第 1 行时间 + 第 2 行 ⏸ ↺ ⏭ 按钮，永不隐藏）
+        row_split = y0 + ph * 0.52
+        top_h = max(12.0, row_split - y0)
+        bot_h = max(12.0, y1 - row_split)
+        avail_w = max(18.0, pw - 6.0)
+        if pw >= 84.0:
+            label = ("暂停 " if self.pomo_paused else ("休息 " if is_break else "专注 ")) + t_str
+        elif pw >= 56.0:
+            label = ("停" if self.pomo_paused else ("休" if is_break else "专")) + " " + t_str
+        else:
+            label = t_str
+        _, fits = self._fit_single_line_font(self.pomo_font, label, avail_w, top_h, min_px=9, max_px=14)
+        if not fits and label != t_str:
+            label = t_str
+            _, fits = self._fit_single_line_font(self.pomo_font, label, avail_w, top_h, min_px=9, max_px=14)
+        self.canvas.create_text(
+            cx, y0 + top_h * 0.52, text=label, fill=fg, font=self.pomo_font, anchor="center",
+        )
+
+        # 第 2 行：三等分独立控制按钮（⏸/▶、↺ 重置、⏭ 跳过）
+        btn_px = max(9, min(13, int(bot_h * 0.72), int(pw / 4.2)))
+        self.pomo_btn_font.configure(size=-btn_px)
+        pause_icon = "▶" if self.pomo_paused else "⏸"
+        by = row_split + bot_h * 0.5
+        third = pw / 3.0
+        self.canvas.create_text(x0 + third * 0.5, by, text=pause_icon, fill=fg, font=self.pomo_btn_font, anchor="center")
+        self.canvas.create_text(x0 + third * 1.5, by, text="↺", fill=fg, font=self.pomo_btn_font, anchor="center")
+        self.canvas.create_text(x0 + third * 2.5, by, text="⏭", fill=fg, font=self.pomo_btn_font, anchor="center")
+        self._pomo_reset_rect = (x0 + third, row_split, x0 + third * 2.0, y1)
+        self._pomo_skip_rect = (x0 + third * 2.0, row_split, x1, y1)
+        self._pomo_drawn_text = label
+        self._pomo_drawn_text_fits = fits
+
+    def _row_index_at_pos(self, x_root, y_root):
+        """根据屏幕坐标判断点中了第几个和弦格（自动兼容竖排/双列/横排与内置番茄条）。"""
         n = len(self.rows)
         if n <= 0:
             return -1
-        top_y = self.rows_box.winfo_rooty()
-        h = max(1, self.rows_box.winfo_height())
-        rel = y_root - top_y
-        if rel < 0 or rel >= h:
+        rx = self.canvas.winfo_rootx()
+        ry = self.canvas.winfo_rooty()
+        cw = max(1, self.canvas.winfo_width())
+        ch = max(1, self.canvas.winfo_height())
+        lx = x_root - rx
+        ly = y_root - ry
+        (cx0, cy0, cx1, cy1), _ = self._layout_regions(cw, ch)
+        if not (cx0 <= lx < cx1 and cy0 <= ly < cy1):
             return -1
-        return min(n - 1, max(0, int(rel * n / h)))
+        rw = max(1.0, cx1 - cx0)
+        rh = max(1.0, cy1 - cy0)
+        cols, rows = self._grid_dims()
+        c = min(cols - 1, max(0, int((lx - cx0) * cols / rw)))
+        r = min(rows - 1, max(0, int((ly - cy0) * rows / rh)))
+        idx = r * cols + c
+        return idx if idx < n else -1
+
+    def _row_index_at_y(self, y_root):
+        """兼容旧调用。"""
+        return self._row_index_at_pos(self.canvas.winfo_rootx() + 1, y_root)
+
+    def _redraw_canvas(self):
+        """在单 Canvas 上直接绘制全部和弦格、分隔线、构成音与番茄计时条。"""
+        try:
+            cw = self.canvas.winfo_width()
+            ch = self.canvas.winfo_height()
+            if cw <= 2 or ch <= 2:
+                return
+            is_break = bool(self.cfg.get("pomo_enabled", False) and self.pomo_phase == "break")
+            win_bg = BREAK_WIN_BG if is_break else BG
+            sep_col = BREAK_SEP_COLOR if is_break else SEP_COLOR
+            self.canvas.configure(bg=win_bg)
+            self.prog_canvas.configure(bg=win_bg)
+            self.frame.configure(bg=win_bg)
+
+            self.canvas.delete("all")
+            (cx0, cy0, cx1, cy1), pomo_rect = self._layout_regions(cw, ch)
+            rw = max(1.0, cx1 - cx0)
+            rh = max(1.0, cy1 - cy0)
+
+            n = max(1, len(self.rows))
+            cols, rows = self._grid_dims()
+            cell_w = rw / cols
+            cell_h = rh / rows
+            show_notes = bool(self.cfg.get("show_notes", False))
+
+            # 极淡分隔线（横排竖线 / 双列网格线）
+            if cols > 1:
+                pad_y = min(8.0, cell_h * 0.14)
+                for c in range(1, cols):
+                    x = cx0 + c * cell_w
+                    self.canvas.create_line(x, cy0 + pad_y, x, cy1 - pad_y, fill=sep_col, width=1)
+            if rows > 1 and cols > 1:
+                pad_x = min(8.0, cell_w * 0.1)
+                for r in range(1, rows):
+                    y = cy0 + r * cell_h
+                    self.canvas.create_line(cx0 + pad_x, y, cx1 - pad_x, y, fill=sep_col, width=1)
+
+            for idx in range(min(n, len(self.current_chords))):
+                c = self.current_chords[idx]
+                col = idx % cols
+                row = idx // cols
+                cx = cx0 + (col + 0.5) * cell_w
+                y0 = cy0 + row * cell_h
+                done = idx in self.done_rows
+                if is_break:
+                    fg = BREAK_NOTES_FG if done else BREAK_CHORD_FG
+                    nfg = BREAK_NOTES_FG
+                else:
+                    fg = DONE_FG if done else TYPE_COLORS.get(c["type"], DEFAULT_FG)
+                    nfg = DONE_FG if done else NOTES_FG
+                if show_notes:
+                    self.canvas.create_text(
+                        cx, y0 + cell_h * 0.39, text=c["name"],
+                        fill=fg, font=self.font, anchor="center",
+                    )
+                    self.canvas.create_text(
+                        cx, y0 + cell_h * 0.80, text=" ".join(c["notes"]),
+                        fill=nfg, font=self.notes_font, anchor="center",
+                    )
+                else:
+                    self.canvas.create_text(
+                        cx, y0 + cell_h * 0.50, text=c["name"],
+                        fill=fg, font=self.font, anchor="center",
+                    )
+
+            self._draw_pomo_region(pomo_rect)
+        except Exception:
+            pass
 
     # ── 顶部进度条 / 暂停指示 ────────────────────────────
     def _start_progress_loop(self):
@@ -402,6 +665,240 @@ class ChordWindow:
         except Exception:
             return
         self._prog_job = self.root.after(120, self._update_progress_bar)
+
+    # ── 极简番茄计时器（纯视觉静音 · 专注/休息循环）─────────
+    @staticmethod
+    def _fmt_pomo(seconds):
+        s = max(0, int(round(seconds)))
+        return f"{s // 60:02d}:{s % 60:02d}"
+
+    def _pomo_badge_click(self, _e=None):
+        if self.cfg.get("pomo_enabled", False):
+            self.toggle_pomo_pause()
+        return "break"
+
+    def _pomo_skip_click(self, _e=None):
+        if self.cfg.get("pomo_enabled", False):
+            self.skip_pomo_phase()
+        return "break"
+
+    def _apply_pomo_bar_layout(self):
+        """单 Canvas 分区模式下，直接刷新外框状态与字体重排。"""
+        try:
+            self._pomo_update_badge()
+            self.fit_font()
+        except Exception:
+            pass
+
+    def _pomo_update_badge(self):
+        try:
+            en = bool(self.cfg.get("pomo_enabled", False))
+            if not self._pomo_flash_job:
+                if not en:
+                    self.frame.configure(highlightthickness=0)
+                elif self.pomo_paused:
+                    self.frame.configure(highlightthickness=1, highlightbackground=POMO_PAUSE_BORDER)
+                elif self.pomo_phase == "break":
+                    self.frame.configure(highlightthickness=2, highlightbackground=POMO_BREAK_BORDER)
+                else:
+                    self.frame.configure(highlightthickness=0)
+            self._redraw_canvas()
+        except Exception:
+            pass
+
+    def _pomo_start_loop(self):
+        if self._pomo_job:
+            try:
+                self.root.after_cancel(self._pomo_job)
+            except Exception:
+                pass
+            self._pomo_job = None
+        self._pomo_last_ts = time.monotonic()
+        self._pomo_tick()
+
+    def _pomo_stop_loop(self):
+        if self._pomo_job:
+            try:
+                self.root.after_cancel(self._pomo_job)
+            except Exception:
+                pass
+            self._pomo_job = None
+
+    def _pomo_tick(self):
+        self._pomo_job = None
+        if not self.cfg.get("pomo_enabled", False):
+            return
+        now = time.monotonic()
+        if not self.pomo_paused:
+            dt = max(0.0, now - self._pomo_last_ts)
+            self.pomo_remaining = max(0.0, self.pomo_remaining - dt)
+            if self.pomo_remaining <= 0.0:
+                next_phase = "break" if self.pomo_phase == "work" else "work"
+                self._pomo_enter_phase(next_phase, flash=True)
+        self._pomo_last_ts = now
+        self._pomo_update_badge()
+        self._pomo_job = self.root.after(250, self._pomo_tick)
+
+    def _pomo_enter_phase(self, phase, flash=True):
+        self.pomo_phase = phase
+        self.pomo_paused = False
+        mins = int(self.cfg.get("pomo_break" if phase == "break" else "pomo_work", 5 if phase == "break" else 25))
+        self.pomo_remaining = max(1, mins) * 60.0
+        self._pomo_last_ts = time.monotonic()
+        if phase == "break":
+            # 进入休息：自动暂停和弦滚动，并记录是否由番茄钟触发
+            if not self.paused:
+                self._pomo_paused_chords = True
+                self.paused = True
+                if self.timer:
+                    try:
+                        self.root.after_cancel(self.timer)
+                    except Exception:
+                        pass
+                    self.timer = None
+                self._update_progress_bar()
+            if flash:
+                self._pomo_flash(POMO_PAUSE_FG, 6)
+        else:
+            # 回到专注：若先前由休息自动暂停了和弦，则自动恢复
+            if self._pomo_paused_chords:
+                self._pomo_paused_chords = False
+                if self.paused:
+                    self.paused = False
+                    if float(self.cfg.get("interval", 0.0)) > 0:
+                        self.schedule()
+                    self._update_progress_bar()
+            if flash:
+                self._pomo_flash(POMO_BREAK_FG, 6)
+        self._pomo_update_badge()
+
+    def _pomo_flash(self, color, remaining_steps):
+        if self._pomo_flash_job:
+            try:
+                self.root.after_cancel(self._pomo_flash_job)
+            except Exception:
+                pass
+            self._pomo_flash_job = None
+        if not self.cfg.get("pomo_enabled", False) or remaining_steps <= 0:
+            self._pomo_update_badge()
+            return
+        on = (remaining_steps % 2 == 0)
+        try:
+            if on:
+                self.frame.configure(highlightthickness=2, highlightbackground=color)
+            else:
+                self.frame.configure(highlightthickness=0)
+        except Exception:
+            return
+        self._pomo_flash_job = self.root.after(260, lambda: self._pomo_flash(color, remaining_steps - 1))
+
+    def toggle_pomo_enabled(self):
+        en = not bool(self.cfg.get("pomo_enabled", False))
+        self.cfg["pomo_enabled"] = en
+        if en:
+            self.pomo_phase = "work"
+            self.pomo_paused = False
+            self.pomo_remaining = max(1, int(self.cfg.get("pomo_work", 25))) * 60.0
+            self._pomo_paused_chords = False
+            self._apply_pomo_bar_layout()
+            self._pomo_update_badge()
+            self._pomo_start_loop()
+        else:
+            self._pomo_stop_loop()
+            if self._pomo_flash_job:
+                try:
+                    self.root.after_cancel(self._pomo_flash_job)
+                except Exception:
+                    pass
+                self._pomo_flash_job = None
+            # 若关闭时正处于休息自动暂停状态，恢复和弦刷新
+            if self._pomo_paused_chords:
+                self._pomo_paused_chords = False
+                if self.paused:
+                    self.paused = False
+                    if float(self.cfg.get("interval", 0.0)) > 0:
+                        self.schedule()
+                    self._update_progress_bar()
+            self._apply_pomo_bar_layout()
+            self._pomo_update_badge()
+        self._sync_panel_vars()
+        self._save()
+
+    def set_pomo_pos(self, pos):
+        if pos not in ("top", "bottom"):
+            return
+        self.cfg["pomo_pos"] = pos
+        self._apply_pomo_bar_layout()
+        self._save()
+
+    def set_pomo_work(self, mins):
+        m = max(1, min(90, int(mins)))
+        self.cfg["pomo_work"] = m
+        if not self.cfg.get("pomo_enabled", False):
+            self.cfg["pomo_enabled"] = True
+            self._apply_pomo_bar_layout()
+            self._pomo_start_loop()
+        if self.pomo_phase == "work":
+            self.pomo_remaining = m * 60.0
+            self._pomo_last_ts = time.monotonic()
+        self._pomo_update_badge()
+        self._sync_panel_vars()
+        self._save()
+
+    def set_pomo_break(self, mins):
+        m = max(1, min(30, int(mins)))
+        self.cfg["pomo_break"] = m
+        if not self.cfg.get("pomo_enabled", False):
+            self.cfg["pomo_enabled"] = True
+            self._apply_pomo_bar_layout()
+            self._pomo_start_loop()
+        if self.pomo_phase == "break":
+            self.pomo_remaining = m * 60.0
+            self._pomo_last_ts = time.monotonic()
+        self._pomo_update_badge()
+        self._sync_panel_vars()
+        self._save()
+
+    def set_pomo_preset(self, work_min, break_min):
+        self.cfg["pomo_work"] = int(work_min)
+        self.cfg["pomo_break"] = int(break_min)
+        was_off = not self.cfg.get("pomo_enabled", False)
+        if was_off:
+            self.cfg["pomo_enabled"] = True
+        self.pomo_phase = "work"
+        self.pomo_paused = False
+        self.pomo_remaining = max(1, int(work_min)) * 60.0
+        if self._pomo_paused_chords:
+            self._pomo_paused_chords = False
+            if self.paused:
+                self.paused = False
+                if float(self.cfg.get("interval", 0.0)) > 0:
+                    self.schedule()
+                self._update_progress_bar()
+        if was_off:
+            self._apply_pomo_bar_layout()
+        self._pomo_update_badge()
+        self._pomo_start_loop()
+        self._sync_panel_vars()
+        self._save()
+
+    def toggle_pomo_pause(self):
+        if not self.cfg.get("pomo_enabled", False):
+            return
+        self.pomo_paused = not self.pomo_paused
+        self._pomo_last_ts = time.monotonic()
+        self._pomo_update_badge()
+
+    def skip_pomo_phase(self):
+        if not self.cfg.get("pomo_enabled", False):
+            return
+        next_phase = "break" if self.pomo_phase == "work" else "work"
+        self._pomo_enter_phase(next_phase, flash=True)
+
+    def reset_pomo(self):
+        if not self.cfg.get("pomo_enabled", False):
+            return
+        self._pomo_enter_phase("work", flash=False)
 
     # ── 透明度 ───────────────────────────────────────────
     def _apply_alpha(self):
@@ -565,27 +1062,13 @@ class ChordWindow:
             self.schedule()
 
     def _paint_row(self, idx):
-        if idx < 0 or idx >= len(self.rows):
-            return
-        _box, lb, nlb = self.rows[idx]
-        if idx >= len(self.current_chords):
-            lb.configure(text="", fg=DEFAULT_FG)
-            nlb.configure(text="", fg=NOTES_FG)
-            return
-        c = self.current_chords[idx]
-        done = idx in self.done_rows
-        fg = DONE_FG if done else TYPE_COLORS.get(c["type"], DEFAULT_FG)
-        nfg = DONE_FG if done else NOTES_FG
-        lb.configure(text=c["name"], fg=fg)
-        nlb.configure(text=" ".join(c["notes"]), fg=nfg)
+        self._redraw_canvas()
 
     def show_batch(self, chords):
         self.current_chords = list(chords)
-        for i in range(len(self.rows)):
-            self._paint_row(i)
         self.fit_font()
         if self.cfg.get("_title_debug"):
-            names = " ".join(lb.cget("text") for _b, lb, _n in self.rows)
+            names = " ".join(c["name"] for c in self.current_chords)
             flag = "|PAUSED" if self.paused else ""
             try:
                 self.root.title(f"和弦小窗|{names}{flag}")
@@ -593,14 +1076,14 @@ class ChordWindow:
                 pass
 
     def toggle_row_done(self, idx):
-        """单击某行打卡 / 取消打卡。"""
+        """单击某格打卡 / 取消打卡。"""
         if idx < 0 or idx >= len(self.current_chords):
             return
         if idx in self.done_rows:
             self.done_rows.remove(idx)
         else:
             self.done_rows.add(idx)
-        self._paint_row(idx)
+        self._redraw_canvas()
 
     def tick(self):
         if not self.paused:
@@ -642,36 +1125,56 @@ class ChordWindow:
         self.show_batch([chord])
 
     def fit_font(self):
-        w = max(1, self.root.winfo_width())
-        h = max(1, self.root.winfo_height() - 2)
-        n = max(1, len(self.rows))
-        row_h = h / n
-        show_notes = bool(self.cfg.get("show_notes", False))
-        texts = [lb.cget("text") or "Cmaj7" for _b, lb, _n in self.rows]
-        note_texts = [nlb.cget("text") or "C E G B" for _b, _lb, nlb in self.rows]
+        cw = self.canvas.winfo_width()
+        ch = self.canvas.winfo_height()
+        if cw <= 2 or ch <= 2:
+            cw = max(1, self.root.winfo_width())
+            ch = max(1, self.root.winfo_height() - 2)
+        (cx0, cy0, cx1, cy1), _ = self._layout_regions(cw, ch)
+        box_w = max(1.0, cx1 - cx0)
+        box_h = max(1.0, cy1 - cy0)
 
-        ratio = 0.50 if show_notes else 0.72
-        size = max(10, int(row_h * ratio))
-        while size > 9:
-            self.font.configure(size=size)
-            if all(self.font.measure(t) <= w * 0.86 for t in texts):
-                break
-            size -= 2
-        self.font.configure(size=size)
+        cols, rows = self._grid_dims()
+        cell_w = max(16.0, box_w / cols)
+        cell_h = max(16.0, box_h / rows)
+
+        show_notes = bool(self.cfg.get("show_notes", False))
+        texts = [c["name"] for c in self.current_chords] or ["Cmaj7"]
+        note_texts = [" ".join(c["notes"]) for c in self.current_chords] or ["C E G B"]
+
+        max_w = cell_w * 0.92
+        # 按英文字母真实字面高度（Cap Height ≈ 0.80 * px）撑满格子，消除雅黑中文行框虚胖
+        max_px_by_h = int(cell_h * (0.66 if show_notes else 0.94) / 0.80)
+
+        lo, hi = 10, max(12, min(max_px_by_h, int(cell_w * 1.4)))
+        best = lo
+        while lo <= hi:
+            mid = (lo + hi) // 2
+            self.font.configure(size=-mid)
+            if all(self.font.measure(t) <= max_w for t in texts):
+                best = mid
+                lo = mid + 1
+            else:
+                hi = mid - 1
+        self.font.configure(size=-best)
 
         if show_notes:
-            nsize = max(8, min(14, int(size * 0.34)))
-            while nsize > 8:
-                self.notes_font.configure(size=nsize)
-                if all(self.notes_font.measure(t) <= w * 0.88 for t in note_texts):
-                    break
-                nsize -= 1
-            self.notes_font.configure(size=nsize)
+            nmax_w = cell_w * 0.92
+            nmax_px_by_h = int(cell_h * 0.25 / 0.80)
+            nlo, nhi = 9, max(10, min(nmax_px_by_h, int(best * 0.36)))
+            nbest = nlo
+            while nlo <= nhi:
+                nmid = (nlo + nhi) // 2
+                self.notes_font.configure(size=-nmid)
+                if all(self.notes_font.measure(t) <= nmax_w for t in note_texts):
+                    nbest = nmid
+                    nlo = nmid + 1
+                else:
+                    nhi = nmid - 1
+            self.notes_font.configure(size=-nbest)
 
-        for _b, lb, nlb in self.rows:
-            lb.configure(font=self.font)
-            nlb.configure(font=self.notes_font)
-        self.font_size = size
+        self.font_size = best
+        self._redraw_canvas()
 
     # ── 窗口拖动 / 缩放（四边 + 四角）────────────────────
     EDGE = 12  # 边缘可拖拽的像素宽度
@@ -680,8 +1183,27 @@ class ChordWindow:
         wx, wy = self.root.winfo_rootx(), self.root.winfo_rooty()
         w, h = self.root.winfo_width(), self.root.winfo_height()
         lx, ly = e.x_root - wx, e.y_root - wy
-        m = self.EDGE
+        m = min(self.EDGE, max(5, min(w, h) // 5))
         return (lx <= m, lx >= w - m, ly <= m, ly >= h - m, lx, ly)
+
+    def _pomo_hit(self, x_root, y_root):
+        """判断屏幕坐标是否落在画布内置番茄条及其重置/跳过按钮上。"""
+        if not self._pomo_rect:
+            return False, False, False
+        lx = x_root - self.canvas.winfo_rootx()
+        ly = y_root - self.canvas.winfo_rooty()
+        x0, y0, x1, y1 = self._pomo_rect
+        if not (x0 <= lx <= x1 and y0 <= ly <= y1):
+            return False, False, False
+        if self._pomo_skip_rect:
+            sx0, sy0, sx1, sy1 = self._pomo_skip_rect
+            if sx0 <= lx <= sx1 and sy0 <= ly <= sy1:
+                return True, False, True
+        if self._pomo_reset_rect:
+            rx0, ry0, rx1, ry1 = self._pomo_reset_rect
+            if rx0 <= lx <= rx1 and ry0 <= ly <= ry1:
+                return True, True, False
+        return True, False, False
 
     def on_press(self, e):
         if self._panel is not None:
@@ -692,8 +1214,10 @@ class ChordWindow:
             pass
 
         self._just_flipped = False
+        in_pomo, in_reset, in_skip = self._pomo_hit(e.x_root, e.y_root)
         now = time.time()
-        if (now - self._last_press_t < 0.48
+        if (not in_pomo
+                and now - self._last_press_t < 0.48
                 and abs(e.x_root - self._last_press_x) <= 6
                 and abs(e.y_root - self._last_press_y) <= 6):
             self._last_press_t = 0.0
@@ -701,7 +1225,7 @@ class ChordWindow:
             self.flip()
             self._edge = None
             return
-        self._last_press_t = now
+        self._last_press_t = 0.0 if in_pomo else now
         self._last_press_x, self._last_press_y = e.x_root, e.y_root
 
         left, right, top, bottom, _lx, _ly = self._hit(e)
@@ -709,10 +1233,17 @@ class ChordWindow:
         self._geo0 = (self.root.winfo_rootx(), self.root.winfo_rooty(),
                       self.root.winfo_width(), self.root.winfo_height())
         self._px, self._py = e.x_root, e.y_root
-        self._press_row = -1 if self._edge else self._row_index_at_y(e.y_root)
+        self._press_in_pomo = (in_pomo and not self._edge)
+        self._press_in_pomo_reset = (in_reset and not self._edge)
+        self._press_in_pomo_skip = (in_skip and not self._edge)
+        self._press_row = -1 if (self._edge or in_pomo) else self._row_index_at_pos(e.x_root, e.y_root)
 
     def on_double_click(self, e=None):
-        """系统双击事件（Windows 走 WM_LBUTTONDBLCLK）。"""
+        """系统双击事件（Windows 走 WM_LBUTTONDBLCLK）；在番茄条上双击不触发换批。"""
+        if e is not None:
+            in_pomo, _, _ = self._pomo_hit(e.x_root, e.y_root)
+            if in_pomo:
+                return "break"
         self._last_press_t = 0.0
         self._just_flipped = True
         self.flip()
@@ -721,8 +1252,18 @@ class ChordWindow:
     def on_drag(self, e):
         x0, y0, w0, h0 = self._geo0
         x1, y1 = x0 + w0, y0 + h0
-        min_w = 160
-        min_h = 56 * max(1, len(self.rows))
+        n = max(1, len(self.rows))
+        layout = self.cfg.get("layout", "vertical")
+        pomo_on = bool(self.cfg.get("pomo_enabled", False))
+        if layout == "horizontal":
+            min_w = max(96 if pomo_on else 80, 36 * n + (44 if pomo_on else 0))
+            min_h = 34
+        elif layout == "grid" and n > 1:
+            min_w = 96
+            min_h = max(44, 22 * ((n + 1) // 2))
+        else:
+            min_w = 50
+            min_h = max(44, 22 * n)
 
         if self._edge:
             left, right, top, bottom = self._edge
@@ -743,9 +1284,20 @@ class ChordWindow:
         moved = abs(e.x_root - self._px) > 4 or abs(e.y_root - self._py) > 4
         self._edge = None
 
-        if not was_edge and not moved and not self._just_flipped and self._press_row >= 0:
-            self.toggle_row_done(self._press_row)
+        if not was_edge and not moved and not self._just_flipped:
+            if self._press_in_pomo:
+                if self._press_in_pomo_skip:
+                    self.skip_pomo_phase()
+                elif self._press_in_pomo_reset:
+                    self.reset_pomo()
+                else:
+                    self.toggle_pomo_pause()
+            elif self._press_row >= 0:
+                self.toggle_row_done(self._press_row)
         self._press_row = -1
+        self._press_in_pomo = False
+        self._press_in_pomo_reset = False
+        self._press_in_pomo_skip = False
 
         if moved or was_edge:
             self.cfg["width"] = self.root.winfo_width()
@@ -779,7 +1331,11 @@ class ChordWindow:
                 self.root.after_cancel(self._fit_job)
             except Exception:
                 pass
-        self._fit_job = self.root.after(40, self.fit_font)
+        def _after_resize():
+            self._fit_job = None
+            self._pomo_update_badge()
+            self.fit_font()
+        self._fit_job = self.root.after(30, _after_resize)
 
     # ── 右键面板 ─────────────────────────────────────────
     @staticmethod
@@ -886,13 +1442,17 @@ class ChordWindow:
                       activeforeground="#ffffff", bd=0, highlightthickness=0,
                       font=fnt_small, padx=8, pady=2).pack(side="left", padx=(0, 6), pady=(3, 0))
 
-        # 2. 根音范围与显示数量
-        head("根音范围 / 显示数量")
+        # 2. 根音范围、排列方向与显示数量
+        head("根音范围 / 排列方向 / 显示数量")
         rr = row()
         var_rm = tk.StringVar(value=self.cfg.get("root_mode", "all"))
         rad(rr, "全 12 音", var_rm, "all", lambda: self.set_root_mode("all"))
         rad(rr, "仅白键", var_rm, "white", lambda: self.set_root_mode("white"))
         rad(rr, "仅黑键", var_rm, "black", lambda: self.set_root_mode("black"))
+        var_layout = tk.StringVar(value=self.cfg.get("layout", "vertical"))
+        rad(rr, "竖排", var_layout, "vertical", lambda: self.set_layout("vertical"))
+        rad(rr, "双列", var_layout, "grid", lambda: self.set_layout("grid"))
+        rad(rr, "横排长条", var_layout, "horizontal", lambda: self.set_layout("horizontal"))
         rr = row()
         var_count = tk.IntVar(value=max(1, len(self.rows)))
         for n in self.COUNTS:
@@ -912,23 +1472,116 @@ class ChordWindow:
         rad(rr, "理论拼写", var_sp, "auto", lambda: self.set_spelling("auto"))
         rad(rr, "简单等音", var_sp, "simple", lambda: self.set_spelling("simple"))
 
-        # 4. 切换间隔
-        head("切换间隔（选「手动」则仅双击 / F5 换批）")
+        # 4. 切换间隔（秒 / 分互斥滑块，全 0 = 手动）
         cur_iv = float(self.cfg["interval"])
-        var_iv = tk.StringVar(value=f"{cur_iv:g}")
-        if cur_iv > 0 and not any(abs(cur_iv - v) < 1e-6 for v in self.SECONDS + self.MINUTES):
-            tk.Label(body, text=f"当前：{self._fmt_interval(cur_iv)}",
-                     bg=PANEL_BG, fg="#e3b341", font=fnt_small, anchor="w").pack(fill="x")
+        head("切换间隔（秒/分二选一，动一个另一个自动归零）")
         rr = row()
-        rad(rr, "手动", var_iv, "0", lambda: self.set_interval(0.0))
-        for v in self.SECONDS:
-            rad(rr, f"{v:g} 秒", var_iv, f"{v:g}", lambda: self.set_interval(float(var_iv.get())))
-        rr = row()
-        for v in self.MINUTES:
-            rad(rr, self._fmt_interval(v), var_iv, f"{v:g}",
-                lambda: self.set_interval(float(var_iv.get())))
+        iv_lbl = tk.Label(rr, text=f"当前：{self._fmt_interval(cur_iv)}",
+                          bg=PANEL_BG, fg="#e3b341", font=fnt_small, anchor="w")
+        iv_lbl.pack(side="left", padx=(0, 10))
+        _syncing_iv = [False]
+        init_sec = int(round(cur_iv)) if (0 < cur_iv < 60) else 0
+        init_min = int(round(cur_iv / 60.0)) if (cur_iv >= 60) else 0
+        var_iv_sec = tk.IntVar(value=min(59, init_sec))
+        var_iv_min = tk.IntVar(value=min(60, init_min))
 
-        # 5. 窗口外观
+        def _apply_iv_slider(source, val):
+            if _syncing_iv[0]:
+                return
+            _syncing_iv[0] = True
+            try:
+                v = int(float(val))
+                if source == "sec":
+                    if v > 0:
+                        var_iv_min.set(0)
+                        new_iv = float(v)
+                    else:
+                        new_iv = float(var_iv_min.get() * 60)
+                else:
+                    if v > 0:
+                        var_iv_sec.set(0)
+                        new_iv = float(v * 60)
+                    else:
+                        new_iv = float(var_iv_sec.get())
+                self.set_interval(new_iv)
+                iv_lbl.configure(text=f"当前：{self._fmt_interval(new_iv)}")
+            finally:
+                _syncing_iv[0] = False
+
+        def _set_manual_iv():
+            _syncing_iv[0] = True
+            try:
+                var_iv_sec.set(0)
+                var_iv_min.set(0)
+                self.set_interval(0.0)
+                iv_lbl.configure(text="当前：手动")
+            finally:
+                _syncing_iv[0] = False
+
+        tk.Button(rr, text="手动(0)", command=_set_manual_iv,
+                  bg="#22303f", fg=PANEL_FG, activebackground="#2f4257",
+                  activeforeground="#ffffff", bd=0, highlightthickness=0,
+                  font=fnt_small, padx=8, pady=1).pack(side="left")
+
+        def make_slider(parent, label_text, var, lo, hi, cmd):
+            tk.Label(parent, text=label_text, bg=PANEL_BG, fg="#9fb3c8",
+                     font=fnt_small, width=6, anchor="w").pack(side="left")
+            sc = tk.Scale(
+                parent, from_=lo, to=hi, orient="horizontal", variable=var,
+                command=cmd, showvalue=True, length=180, sliderlength=14, width=10,
+                bg=PANEL_BG, fg=PANEL_FG, troughcolor="#0f141b",
+                activebackground="#59c2ff", highlightthickness=0, bd=0,
+                font=(self.cfg["font"], 8),
+            )
+            sc.pack(side="left", fill="x", expand=True, padx=(2, 6))
+            return sc
+
+        rr = row()
+        make_slider(rr, "秒(0-59)", var_iv_sec, 0, 59, lambda v: _apply_iv_slider("sec", v))
+        rr = row()
+        make_slider(rr, "分(0-60)", var_iv_min, 0, 60, lambda v: _apply_iv_slider("min", v))
+
+        # 5. 番茄计时（独立顶/底栏 · 静音 · 专注/休息循环）
+        head("番茄计时（静音 · 点计时栏或按 T 暂停/继续）")
+        rr = row()
+        var_pomo = tk.BooleanVar(value=bool(self.cfg.get("pomo_enabled", False)))
+        chk(rr, "开启番茄钟", var_pomo, lambda: self.toggle_pomo_enabled())
+        var_pomo_pos = tk.StringVar(value=self.cfg.get("pomo_pos", "top"))
+        horiz_now = (self.cfg.get("layout", "vertical") == "horizontal")
+        rad(rr, "最左边" if horiz_now else "顶部", var_pomo_pos, "top", lambda: self.set_pomo_pos("top"))
+        rad(rr, "最右边" if horiz_now else "底部", var_pomo_pos, "bottom", lambda: self.set_pomo_pos("bottom"))
+
+        rr = row()
+        var_pomo_work = tk.IntVar(value=int(self.cfg.get("pomo_work", 25)))
+        var_pomo_break = tk.IntVar(value=int(self.cfg.get("pomo_break", 5)))
+        for wm, bm in self.POMO_PRESETS:
+            def _pick_preset(w=wm, b=bm):
+                var_pomo_work.set(w)
+                var_pomo_break.set(b)
+                self.set_pomo_preset(w, b)
+            tk.Button(rr, text=f"{wm}/{bm}分", command=_pick_preset,
+                      bg="#22303f", fg=PANEL_FG, activebackground="#2f4257",
+                      activeforeground="#ffffff", bd=0, highlightthickness=0,
+                      font=fnt_small, padx=7, pady=1).pack(side="left", padx=(0, 5), pady=(2, 2))
+        tk.Button(rr, text="继续" if self.pomo_paused else "暂停",
+                  command=self._panel_pomo_pause, bg="#22303f", fg=PANEL_FG,
+                  activebackground="#2f4257", activeforeground="#ffffff", bd=0,
+                  highlightthickness=0, font=fnt_small, padx=7, pady=1).pack(side="left", padx=(4, 5), pady=(2, 2))
+        tk.Button(rr, text="跳过", command=self._panel_pomo_skip,
+                  bg="#22303f", fg=PANEL_FG, activebackground="#2f4257",
+                  activeforeground="#ffffff", bd=0, highlightthickness=0,
+                  font=fnt_small, padx=7, pady=1).pack(side="left", padx=(0, 5), pady=(2, 2))
+        tk.Button(rr, text="重置", command=self._panel_pomo_reset,
+                  bg="#22303f", fg=PANEL_FG, activebackground="#2f4257",
+                  activeforeground="#ffffff", bd=0, highlightthickness=0,
+                  font=fnt_small, padx=7, pady=1).pack(side="left", pady=(2, 2))
+
+        rr = row()
+        make_slider(rr, "专注(分)", var_pomo_work, 1, 90, lambda v: self.set_pomo_work(int(float(v))))
+        rr = row()
+        make_slider(rr, "休息(分)", var_pomo_break, 1, 30, lambda v: self.set_pomo_break(int(float(v))))
+
+        # 6. 窗口外观
         head("窗口外观")
         rr = row()
         var_op = tk.StringVar(value=f"{int(round(float(self.cfg.get('opacity', 1.0)) * 100))}")
@@ -941,7 +1594,7 @@ class ChordWindow:
         var_top = tk.BooleanVar(value=bool(self.cfg.get("topmost", True)))
         self._panel_vars = {
             "hover": var_hover, "focus": var_focus, "top": var_top,
-            "notes": var_notes, "prog": var_prog,
+            "notes": var_notes, "prog": var_prog, "pomo": var_pomo,
         }
         chk(rr, "移入变清晰", var_hover, lambda: self.toggle_hover_solid())
         chk(rr, "移入激活", var_focus, lambda: self.toggle_focus_on_hover())
@@ -950,18 +1603,13 @@ class ChordWindow:
 
         # 6. 快捷操作
         rr = row()
-        for name, w, h in self.SIZES:
-            tk.Button(rr, text=f"尺寸:{name}", command=lambda w=w, h=h: self.set_size(w, h),
-                      bg="#22303f", fg=PANEL_FG, activebackground="#2f4257",
-                      activeforeground="#ffffff", bd=0, highlightthickness=0,
-                      font=fnt_small, padx=8, pady=2).pack(side="left", padx=(0, 6), pady=(6, 0))
         tk.Button(rr, text="暂停" if not self.paused else "继续",
                   command=self._panel_pause, bg="#22303f", fg=PANEL_FG,
                   activebackground="#2f4257", activeforeground="#ffffff", bd=0,
-                  highlightthickness=0, font=fnt_small, padx=10, pady=2).pack(side="left", padx=(4, 6), pady=(6, 0))
+                  highlightthickness=0, font=fnt_small, padx=12, pady=2).pack(side="left", padx=(0, 8), pady=(6, 0))
         tk.Button(rr, text="退出", command=self.quit, bg="#3a2229", fg="#ffb3b3",
                   activebackground="#4d2b33", activeforeground="#ffffff", bd=0,
-                  highlightthickness=0, font=fnt_small, padx=10, pady=2).pack(side="left", pady=(6, 0))
+                  highlightthickness=0, font=fnt_small, padx=12, pady=2).pack(side="left", pady=(6, 0))
 
         # 定位
         top.update_idletasks()
@@ -985,6 +1633,21 @@ class ChordWindow:
 
     def _panel_pause(self):
         self.toggle_pause()
+        self._close_panel()
+        self._open_panel()
+
+    def _panel_pomo_pause(self):
+        self.toggle_pomo_pause()
+        self._close_panel()
+        self._open_panel()
+
+    def _panel_pomo_skip(self):
+        self.skip_pomo_phase()
+        self._close_panel()
+        self._open_panel()
+
+    def _panel_pomo_reset(self):
+        self.reset_pomo()
         self._close_panel()
         self._open_panel()
 
@@ -1013,6 +1676,8 @@ class ChordWindow:
                 v["notes"].set(bool(self.cfg.get("show_notes", False)))
             if "prog" in v:
                 v["prog"].set(bool(self.cfg.get("show_progress", True)))
+            if "pomo" in v:
+                v["pomo"].set(bool(self.cfg.get("pomo_enabled", False)))
         except Exception:
             pass
         self._refresh_panel_ui()
@@ -1113,6 +1778,35 @@ class ChordWindow:
         self._sync_panel_vars()
         self._save()
 
+    def set_layout(self, layout):
+        if layout not in ("vertical", "grid", "horizontal"):
+            return
+        if self.cfg.get("layout", "vertical") == layout:
+            return
+        self.cfg["layout"] = layout
+        n = max(1, len(self.rows))
+        sw, sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
+        cur_w = self.root.winfo_width() or self.cfg["width"]
+        cur_h = self.root.winfo_height() or self.cfg["height"]
+        if layout == "horizontal":
+            new_w = max(cur_w, min(int(sw * 0.92), max(420, 140 * n)))
+            new_h = min(cur_h, 96) if cur_h > 130 else max(48, cur_h)
+        elif layout == "grid":
+            rows = (n + 1) // 2
+            new_w = max(160, min(cur_w, 380))
+            new_h = max(80, min(int(sh * 0.85), max(120, 64 * rows)))
+        else:
+            new_w = min(cur_w, 240) if cur_w > 320 else max(72, cur_w)
+            new_h = max(cur_h, min(int(sh * 0.88), max(120, 48 * n)))
+        self.cfg["width"], self.cfg["height"] = new_w, new_h
+        self._build_rows(n)
+        self.root.geometry(f"{new_w}x{new_h}")
+        self._apply_pomo_bar_layout()
+        self.root.update_idletasks()
+        self.refresh_current()
+        self.fit_font()
+        self._save()
+
     def set_count(self, n):
         try:
             n = max(1, min(12, int(n)))
@@ -1121,19 +1815,11 @@ class ChordWindow:
         old = max(1, len(self.rows))
         if n == old:
             return
-        cur_h = self.root.winfo_height() or self.cfg["height"]
-        per = cur_h / old
-        sh = self.root.winfo_screenheight()
-        new_h = int(round(per * n))
-        new_h = max(56 * n, min(new_h, int(sh * 0.92)))
         self.cfg["count"] = n
-        self.cfg["height"] = new_h
         self._build_rows(n)
-        self.root.geometry(f"{self.root.winfo_width()}x{new_h}")
-        self.root.update_idletasks()
-        self.fit_font()
         self.refill_bag()
         self.next_batch()
+        self.fit_font()
         self._save()
 
     def set_interval(self, v):
@@ -1164,13 +1850,15 @@ class ChordWindow:
         self.cfg["width"] = self.root.winfo_width()
         self.cfg["height"] = self.root.winfo_height()
         save_config(self.cfg)
-        for job in (self.timer, self._fit_job, self._hover_job, self._prog_job):
+        for job in (self.timer, self._fit_job, self._hover_job, self._prog_job,
+                    self._pomo_job, self._pomo_flash_job):
             if job:
                 try:
                     self.root.after_cancel(job)
                 except Exception:
                     pass
         self.timer = self._fit_job = self._hover_job = self._prog_job = None
+        self._pomo_job = self._pomo_flash_job = None
         try:
             self._close_panel()
         except Exception:

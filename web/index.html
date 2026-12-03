@@ -560,6 +560,135 @@
     .dcard-lab{width:20px;height:20px;font-size:10.5px;border-radius:5px}
     .dcard-right{right:5px;top:5px}
   }
+
+  /* ==================== 番茄专注/休息 & 布局 & 桌面迷你悬浮窗 ==================== */
+  .pomo-panel{
+    display:none;flex-wrap:wrap;align-items:center;gap:8px 12px;
+    padding:9px 14px;background:#121b28;border-bottom:1px solid var(--line);font-size:12.5px;
+  }
+  .pomo-panel.open{display:flex}
+  .pomo-group{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .pomo-slider-lbl{display:inline-flex;align-items:center;gap:6px;color:var(--mut)}
+  .pomo-slider-lbl input[type=range]{width:92px;accent-color:var(--acc)}
+  .pomo-slider-val{min-width:40px;color:var(--fg);font-variant-numeric:tabular-nums}
+
+  .drill-play-area{
+    display:flex;flex-direction:column;flex:1;min-height:0;position:relative;
+  }
+  .drill-play-area.pomo-bottom{flex-direction:column-reverse}
+  .drill-play-area.lay-horiz{flex-direction:row}
+  .drill-play-area.lay-horiz.pomo-bottom{flex-direction:row-reverse}
+
+  .pomo-bar{
+    display:none;position:relative;overflow:hidden;user-select:none;
+    background:#162842;border-bottom:1px solid #2b4d78;color:#8cc8ff;
+    min-height:28px;padding:0 10px;align-items:center;justify-content:space-between;gap:8px;
+    flex-shrink:0;cursor:pointer;
+  }
+  .pomo-bar.show{display:flex}
+  .drill-play-area.pomo-bottom .pomo-bar{border-bottom:none;border-top:1px solid #2b4d78}
+  .drill-play-area.lay-horiz .pomo-bar{
+    border-bottom:none;border-top:none;border-right:1px solid #2b4d78;
+    min-width:118px;padding:4px 8px;flex-direction:row;justify-content:center;
+  }
+  .drill-play-area.lay-horiz.pomo-bottom .pomo-bar{border-right:none;border-left:1px solid #2b4d78}
+  .pomo-fill{
+    position:absolute;left:0;top:0;bottom:0;width:100%;
+    background:#244573;pointer-events:none;transition:width .2s linear;
+  }
+  .pomo-bar-content{
+    position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;
+    width:100%;gap:6px;font-weight:700;font-variant-numeric:tabular-nums;font-size:13px;
+  }
+  .pomo-bar-text{white-space:nowrap;overflow:hidden;text-overflow:clip}
+  .pomo-bar-btns{display:inline-flex;align-items:center;gap:4px;flex-shrink:0}
+  .pomo-ibtn{
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:inherit;
+    border-radius:5px;padding:1px 6px;font-size:12px;line-height:1.35;cursor:pointer;
+  }
+  .pomo-ibtn:hover{background:rgba(255,255,255,.18)}
+
+  /* 休息状态：整区翡翠绿 + 亮薄荷绿边框 + 和弦柔暗休眠 */
+  body.drill-pomo-break .drill-box{
+    background:#0c2920!important;border-color:#39d996!important;
+    box-shadow:inset 0 0 0 2px #39d996;
+  }
+  body.drill-pomo-break .drill-stage{background:#0c2920!important}
+  body.drill-pomo-break .dcard{
+    background:rgba(16,56,43,.55)!important;border-color:#1c5c46!important;
+  }
+  body.drill-pomo-break .dcard-sym{color:#3e705e!important}
+  body.drill-pomo-break .dcard-notes{color:#2f5749!important}
+  .pomo-bar.break{background:#164f3c;border-color:#39d996!important;color:#b2ffe4}
+  .pomo-bar.break .pomo-fill{background:#25785c}
+
+  /* 暂停状态：暖琥珀金 */
+  .pomo-bar.paused{background:#3b2a0e;border-color:#d49b27!important;color:#f7c948}
+  .pomo-bar.paused .pomo-fill{background:#5c4114}
+
+  /* 布局模式覆写 */
+  .drill-stage.lay-vertical{grid-template-columns:1fr!important}
+  .drill-stage.lay-grid{grid-template-columns:repeat(2,1fr)!important}
+  .drill-stage.lay-horizontal{
+    grid-auto-flow:column!important;grid-auto-columns:1fr!important;
+    grid-template-columns:none!important;
+  }
+
+  /* Windows Tauri 桌面迷你悬浮窗模式 */
+  .mini-fab{
+    display:none;position:fixed;top:3px;right:3px;z-index:50;gap:3px;
+    opacity:0;transition:opacity .15s;
+  }
+  body.desktop-mini .mini-fab{display:flex}
+  body.desktop-mini:hover .mini-fab{opacity:.92}
+  .mini-fab button{
+    background:rgba(15,20,27,.82);color:#cfe2f5;border:1px solid rgba(120,160,210,.35);
+    border-radius:4px;padding:1px 5px;font-size:11px;line-height:1.2;cursor:pointer;
+  }
+  .mini-fab button:hover{background:#244573;color:#fff}
+
+  body.desktop-mini{
+    padding:0!important;margin:0!important;overflow:hidden!important;background:#0f141b!important;
+  }
+  body.desktop-mini .wrap{max-width:none!important;padding:0!important;height:100vh!important}
+  body.desktop-mini .app-bar,
+  body.desktop-mini .drill-bar,
+  body.desktop-mini .metro-panel,
+  body.desktop-mini .pomo-panel,
+  body.desktop-mini .drill-settings,
+  body.desktop-mini .drill-foot,
+  body.desktop-mini .mobile-nav,
+  body.desktop-mini .fs-fab{display:none!important}
+  body.desktop-mini #viewDrill{display:flex!important;height:100vh!important}
+  body.desktop-mini .drill-box{
+    border:none!important;border-radius:0!important;height:100vh!important;
+    display:flex!important;flex-direction:column!important;min-height:0!important;
+  }
+  body.desktop-mini .drill-prog{height:2px!important}
+  body.desktop-mini .drill-stage{
+    flex:1!important;min-height:0!important;padding:2px!important;gap:2px!important;
+    overflow:hidden!important;align-content:stretch!important;
+  }
+  body.desktop-mini .dcard{
+    min-height:0!important;padding:1px 2px!important;border:none!important;
+    border-radius:3px!important;background:transparent!important;
+  }
+  body.desktop-mini .dcard-right{display:none!important}
+  body.desktop-mini .dcard-sym{line-height:1!important;font-weight:800!important}
+  body.desktop-mini .pomo-bar.compact-narrow{min-height:38px;padding:2px 3px}
+  body.desktop-mini .pomo-bar.compact-narrow .pomo-bar-content{
+    flex-direction:column;justify-content:center;gap:2px;font-size:11px;line-height:1.15;
+  }
+  body.desktop-mini .pomo-bar.compact-narrow .pomo-bar-btns{gap:2px}
+  body.desktop-mini .pomo-bar.compact-narrow .pomo-ibtn{padding:0 4px;font-size:10px;line-height:1.25}
+  body.desktop-mini .pomo-bar.compact-horiz{
+    min-width:68px!important;max-width:110px!important;padding:2px 4px!important;
+  }
+  body.desktop-mini .pomo-bar.compact-horiz .pomo-bar-content{
+    flex-direction:column;justify-content:center;gap:2px;line-height:1.15;font-size:11px;
+  }
+  body.desktop-mini .pomo-bar.compact-horiz .pomo-bar-btns{gap:2px}
+  body.desktop-mini .pomo-bar.compact-horiz .pomo-ibtn{padding:0 4px;font-size:10px;line-height:1.25}
 </style>
 </head>
 <body>
@@ -642,6 +771,7 @@
         <button id="drillNextBtn" class="primary">↻ 换一批</button>
         <button id="drillPauseBtn">⏸ 暂停</button>
         <button id="metroToggleBtn" title="展开或收起简易节拍器">⏱ 节拍器</button>
+        <button id="pomoToggleBtn" title="展开或收起番茄专注/休息计时器">🍅 番茄钟</button>
         <select id="drillSoundSel" title="和弦发声模式（换批自动发声仅在同屏 1 个和弦时生效）">
           <option value="mute">🔇 静音视奏</option>
           <option value="tap">🎹 点卡试听</option>
@@ -652,7 +782,44 @@
         <div class="spacer"></div>
         <span class="drill-meta" id="drillTimerTxt"></span>
         <span class="wake-pill" id="wakeBadge" style="display:none">☀ 常亮</span>
+        <button id="drillMiniBtn" style="display:none" title="一键切换为无边框置顶迷你悬浮窗（按 Esc 还原）">📌 迷你小窗</button>
         <button id="drillFsBtn" class="primary" title="进入大字号谱架全屏（快捷键 F）">⛶ 全屏看谱</button>
+      </div>
+
+      <!-- 桌面迷你悬浮窗右上角微按钮（悬停显示） -->
+      <div class="mini-fab" id="miniFab">
+        <button id="miniLayoutBtn" title="切换排列：竖排 / 双列 / 横排">⊞</button>
+        <button id="miniExitBtn" title="还原完整主界面（Esc）">⤢</button>
+      </div>
+
+      <!-- 极简番茄专注/休息设置面板 -->
+      <div class="pomo-panel" id="pomoPanel">
+        <div class="pomo-group">
+          <button id="pomoEnableBtn" class="sm primary">▶ 开启番茄钟</button>
+          <button class="sm" data-pomo-preset="15,3">15/3分</button>
+          <button class="sm" data-pomo-preset="25,5">25/5分</button>
+          <button class="sm" data-pomo-preset="45,10">45/10分</button>
+        </div>
+        <div class="pomo-group">
+          <label class="pomo-slider-lbl">专注
+            <input type="range" id="pomoWorkSlider" min="1" max="90" value="25">
+            <span class="pomo-slider-val" id="pomoWorkVal">25 分</span>
+          </label>
+          <label class="pomo-slider-lbl">休息
+            <input type="range" id="pomoBreakSlider" min="1" max="30" value="5">
+            <span class="pomo-slider-val" id="pomoBreakVal">5 分</span>
+          </label>
+        </div>
+        <div class="pomo-group">
+          <span style="color:var(--mut)">位置</span>
+          <button class="sm" id="pomoPosTopBtn" data-pomo-pos="top">顶部</button>
+          <button class="sm" id="pomoPosBotBtn" data-pomo-pos="bottom">底部</button>
+          <span style="color:var(--mut);margin-left:4px">排列</span>
+          <button class="sm" data-drill-lay="auto">自动</button>
+          <button class="sm" data-drill-lay="vertical">竖排</button>
+          <button class="sm" data-drill-lay="grid">双列</button>
+          <button class="sm" data-drill-lay="horizontal">横排</button>
+        </div>
       </div>
 
       <!-- 全屏模式右上角极简悬浮条 -->
@@ -734,7 +901,20 @@
         </div>
       </div>
 
-      <div class="drill-stage c-4" id="drillStage"></div>
+      <div class="drill-play-area" id="drillPlayArea" data-tauri-drag-region>
+        <div class="pomo-bar" id="drillPomoBar" title="单击暂停/继续番茄钟（快捷键 T）">
+          <div class="pomo-fill" id="drillPomoFill"></div>
+          <div class="pomo-bar-content">
+            <span class="pomo-bar-text" id="drillPomoText">专注 25:00</span>
+            <span class="pomo-bar-btns">
+              <button class="pomo-ibtn" id="pomoPauseBtn" title="暂停/继续 (T)">⏸</button>
+              <button class="pomo-ibtn" id="pomoResetBtn" title="重置（专注从头计时 / 休息直接进专注）">↺</button>
+              <button class="pomo-ibtn" id="pomoSkipBtn" title="跳过当前阶段">⏭</button>
+            </span>
+          </div>
+        </div>
+        <div class="drill-stage c-4" id="drillStage" data-tauri-drag-region></div>
+      </div>
 
       <div class="drill-foot">
         <span id="drillFootHint">单击卡片打卡已练 · 点 🎹 可跳到实验室查看按法</span>
@@ -1842,7 +2022,8 @@
   }
 
   function renderDrillStage() {
-    drillStageEl.className = 'drill-stage c-' + drillCfg.count;
+    var lay = (typeof pomoCfg !== 'undefined' && pomoCfg.layout && pomoCfg.layout !== 'auto') ? (' lay-' + pomoCfg.layout) : '';
+    drillStageEl.className = 'drill-stage c-' + drillCfg.count + lay;
     var html = '';
     for (var i = 0; i < currentBatch.length; i++) {
       var c = currentBatch[i];
@@ -1878,6 +2059,7 @@
     batchStartMs = Date.now();
     pausedElapsedMs = 0;
     renderDrillStage();
+    if (typeof fitMiniFonts === 'function') fitMiniFonts();
     if (playAutoSound && drillCfg.soundMode === 'auto' && currentBatch.length === 1) {
       playChordForced(currentBatch[0].midis, drillCfg.playStyle || 'arp');
     }
@@ -2261,6 +2443,349 @@
     isMetronomeRunning: function () { return metroRunning; }
   };
 
+  // ==================== 番茄专注/休息 & 桌面迷你悬浮窗 ====================
+  var POMO_KEY = 'piano_chord_pomo_v1';
+  var pomoCfg = {
+    enabled: false,
+    work: 25,
+    brk: 5,
+    pos: 'top',
+    layout: 'auto',
+    miniW: 240,
+    miniH: 360
+  };
+  try {
+    var savedPomo = JSON.parse(localStorage.getItem(POMO_KEY) || 'null');
+    if (savedPomo && typeof savedPomo === 'object') {
+      if (typeof savedPomo.enabled === 'boolean') pomoCfg.enabled = savedPomo.enabled;
+      if (savedPomo.work >= 1 && savedPomo.work <= 90) pomoCfg.work = Math.round(savedPomo.work);
+      if (savedPomo.brk >= 1 && savedPomo.brk <= 30) pomoCfg.brk = Math.round(savedPomo.brk);
+      if (savedPomo.pos === 'top' || savedPomo.pos === 'bottom') pomoCfg.pos = savedPomo.pos;
+      if (['auto', 'vertical', 'grid', 'horizontal'].indexOf(savedPomo.layout) >= 0) pomoCfg.layout = savedPomo.layout;
+      if (savedPomo.miniW >= 50) pomoCfg.miniW = Math.round(savedPomo.miniW);
+      if (savedPomo.miniH >= 34) pomoCfg.miniH = Math.round(savedPomo.miniH);
+    }
+  } catch (e) {}
+
+  function savePomoCfg() {
+    try { localStorage.setItem(POMO_KEY, JSON.stringify(pomoCfg)); } catch (e) {}
+  }
+
+  var pomoPhase = 'work';
+  var pomoPaused = false;
+  var pomoRemaining = pomoCfg.work * 60;
+  var pomoLastTs = Date.now();
+  var pomoTimer = null;
+  var pomoPausedDrill = false;
+  var isDesktopMini = false;
+
+  var isTauriDesktop = !!(window.__TAURI__ && window.__TAURI__.core && typeof window.__TAURI__.core.invoke === 'function');
+  var pomoPanelEl = el('pomoPanel');
+  var pomoToggleBtn = el('pomoToggleBtn');
+  var pomoEnableBtn = el('pomoEnableBtn');
+  var pomoWorkSlider = el('pomoWorkSlider');
+  var pomoBreakSlider = el('pomoBreakSlider');
+  var pomoWorkVal = el('pomoWorkVal');
+  var pomoBreakVal = el('pomoBreakVal');
+  var pomoPosTopBtn = el('pomoPosTopBtn');
+  var pomoPosBotBtn = el('pomoPosBotBtn');
+  var drillPlayArea = el('drillPlayArea');
+  var drillPomoBar = el('drillPomoBar');
+  var drillPomoFill = el('drillPomoFill');
+  var drillPomoText = el('drillPomoText');
+  var pomoPauseBtn = el('pomoPauseBtn');
+  var pomoResetBtn = el('pomoResetBtn');
+  var pomoSkipBtn = el('pomoSkipBtn');
+  var drillMiniBtn = el('drillMiniBtn');
+  var miniLayoutBtn = el('miniLayoutBtn');
+  var miniExitBtn = el('miniExitBtn');
+
+  if (isTauriDesktop && drillMiniBtn) {
+    drillMiniBtn.style.display = '';
+  }
+
+  function fmtPomo(sec) {
+    var s = Math.max(0, Math.round(sec));
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+  }
+
+  function enterPomoPhase(phase) {
+    pomoPhase = phase;
+    pomoPaused = false;
+    pomoRemaining = (phase === 'break' ? pomoCfg.brk : pomoCfg.work) * 60;
+    pomoLastTs = Date.now();
+    if (phase === 'break') {
+      if (!drillPaused && drillCfg.interval > 0) {
+        pomoPausedDrill = true;
+        pausedElapsedMs = Date.now() - batchStartMs;
+        drillPaused = true;
+        syncDrillButtons();
+      }
+    } else {
+      if (pomoPausedDrill) {
+        pomoPausedDrill = false;
+        if (drillPaused && drillCfg.interval > 0) {
+          batchStartMs = Date.now() - pausedElapsedMs;
+          drillPaused = false;
+          syncDrillButtons();
+        }
+      }
+    }
+    syncPomoUI();
+  }
+
+  function resetPomo() {
+    if (!pomoCfg.enabled) return;
+    enterPomoPhase('work');
+  }
+
+  function togglePomoPause() {
+    if (!pomoCfg.enabled) return;
+    pomoPaused = !pomoPaused;
+    pomoLastTs = Date.now();
+    syncPomoUI();
+  }
+
+  function skipPomoPhase() {
+    if (!pomoCfg.enabled) return;
+    enterPomoPhase(pomoPhase === 'work' ? 'break' : 'work');
+  }
+
+  function fitMiniFonts() {
+    if (!isDesktopMini) {
+      var syms0 = drillStageEl.querySelectorAll('.dcard-sym');
+      for (var k = 0; k < syms0.length; k++) syms0[k].style.fontSize = '';
+      return;
+    }
+    var rect = drillStageEl.getBoundingClientRect();
+    var cards = drillStageEl.querySelectorAll('.dcard');
+    var n = cards.length || 1;
+    var lay = pomoCfg.layout;
+    var cols = 1, rows = n;
+    if (lay === 'horizontal') { cols = n; rows = 1; }
+    else if (lay === 'grid' && n > 1) { cols = 2; rows = Math.ceil(n / 2); }
+    else if (lay === 'auto') {
+      cols = Math.min(n, Math.max(1, Math.round(Math.sqrt(n * (rect.width / Math.max(1, rect.height))))));
+      rows = Math.ceil(n / cols);
+    }
+    var cellW = Math.max(16, (rect.width - 4) / cols);
+    var cellH = Math.max(16, (rect.height - 4) / rows);
+    var maxLen = 2;
+    for (var i = 0; i < currentBatch.length; i++) {
+      if (currentBatch[i].name.length > maxLen) maxLen = currentBatch[i].name.length;
+    }
+    var byH = cellH * (drillCfg.showNotes ? 0.56 : 0.78);
+    var byW = (cellW * 0.92) / (maxLen * 0.62);
+    var px = Math.max(10, Math.floor(Math.min(byH, byW)));
+    for (var j = 0; j < cards.length; j++) {
+      var sym = cards[j].querySelector('.dcard-sym');
+      if (sym) sym.style.fontSize = px + 'px';
+    }
+  }
+
+  function syncPomoUI() {
+    var en = !!pomoCfg.enabled;
+    var isHoriz = (pomoCfg.layout === 'horizontal');
+    var isBreak = (en && pomoPhase === 'break');
+    document.body.classList.toggle('drill-pomo-break', isBreak);
+
+    drillPlayArea.classList.toggle('pomo-bottom', pomoCfg.pos === 'bottom');
+    drillPlayArea.classList.toggle('lay-horiz', isHoriz);
+    drillPomoBar.classList.toggle('show', en);
+    drillPomoBar.classList.toggle('break', isBreak && !pomoPaused);
+    drillPomoBar.classList.toggle('paused', en && pomoPaused);
+
+    pomoPosTopBtn.textContent = isHoriz ? '最左边' : '顶部';
+    pomoPosBotBtn.textContent = isHoriz ? '最右边' : '底部';
+    pomoPosTopBtn.classList.toggle('on', pomoCfg.pos === 'top');
+    pomoPosBotBtn.classList.toggle('on', pomoCfg.pos === 'bottom');
+    pomoEnableBtn.textContent = en ? '■ 关闭番茄钟' : '▶ 开启番茄钟';
+    pomoEnableBtn.classList.toggle('on', en);
+    pomoToggleBtn.classList.toggle('on', en || pomoPanelEl.classList.contains('open'));
+    pomoWorkSlider.value = String(pomoCfg.work);
+    pomoBreakSlider.value = String(pomoCfg.brk);
+    pomoWorkVal.textContent = pomoCfg.work + ' 分';
+    pomoBreakVal.textContent = pomoCfg.brk + ' 分';
+
+    var layBtns = pomoPanelEl.querySelectorAll('[data-drill-lay]');
+    for (var i = 0; i < layBtns.length; i++) {
+      layBtns[i].classList.toggle('on', layBtns[i].getAttribute('data-drill-lay') === pomoCfg.layout);
+    }
+
+    if (en) {
+      var total = Math.max(60, (pomoPhase === 'break' ? pomoCfg.brk : pomoCfg.work) * 60);
+      var pct = Math.max(0, Math.min(100, (pomoRemaining / total) * 100));
+      drillPomoFill.style.width = pct.toFixed(1) + '%';
+      var tStr = fmtPomo(pomoRemaining);
+      var w = window.innerWidth || 400;
+      var compactNarrow = isDesktopMini && !isHoriz && w < 145;
+      var compactHoriz = isDesktopMini && isHoriz && w < 320;
+      drillPomoBar.classList.toggle('compact-narrow', compactNarrow);
+      drillPomoBar.classList.toggle('compact-horiz', compactHoriz);
+      if (compactNarrow) {
+        var pfx = pomoPaused ? '停' : (pomoPhase === 'break' ? '休' : '专');
+        drillPomoText.textContent = w < 64 ? tStr : (pfx + ' ' + tStr);
+      } else if (compactHoriz) {
+        var topTxt = pomoPaused ? '暂停' : (pomoPhase === 'break' ? '休息' : '专注');
+        drillPomoText.innerHTML = '<span>' + topTxt + '</span><span>' + tStr + '</span>';
+      } else {
+        var lbl = pomoPaused ? (pomoPhase === 'break' ? '休停 ' : '暂停 ') : (pomoPhase === 'break' ? '休息 ' : '专注 ');
+        drillPomoText.textContent = lbl + tStr;
+      }
+      pomoPauseBtn.textContent = pomoPaused ? '▶' : '⏸';
+    }
+    fitMiniFonts();
+  }
+
+  function tickPomo() {
+    if (!pomoCfg.enabled) { pomoTimer = null; return; }
+    var now = Date.now();
+    if (!pomoPaused) {
+      var dt = Math.max(0, (now - pomoLastTs) / 1000);
+      pomoRemaining = Math.max(0, pomoRemaining - dt);
+      if (pomoRemaining <= 0) {
+        enterPomoPhase(pomoPhase === 'work' ? 'break' : 'work');
+      }
+    }
+    pomoLastTs = now;
+    syncPomoUI();
+    pomoTimer = setTimeout(tickPomo, 250);
+  }
+
+  function startPomoLoop() {
+    if (pomoTimer) clearTimeout(pomoTimer);
+    pomoLastTs = Date.now();
+    tickPomo();
+  }
+
+  function setPomoEnabled(en) {
+    pomoCfg.enabled = !!en;
+    if (pomoCfg.enabled) {
+      pomoPhase = 'work';
+      pomoPaused = false;
+      pomoRemaining = pomoCfg.work * 60;
+      pomoPausedDrill = false;
+      startPomoLoop();
+    } else {
+      if (pomoTimer) { clearTimeout(pomoTimer); pomoTimer = null; }
+      if (pomoPausedDrill) {
+        pomoPausedDrill = false;
+        if (drillPaused && drillCfg.interval > 0) {
+          batchStartMs = Date.now() - pausedElapsedMs;
+          drillPaused = false;
+          syncDrillButtons();
+        }
+      }
+    }
+    savePomoCfg();
+    syncPomoUI();
+  }
+
+  function setDesktopMini(enable) {
+    if (!isTauriDesktop) return;
+    isDesktopMini = !!enable;
+    if (isDesktopMini) {
+      if (activeTab !== 'drill') switchTab('drill');
+      if (isDrillFullscreen) setDrillFullscreen(false);
+      if (pomoCfg.layout === 'auto') pomoCfg.layout = 'vertical';
+    }
+    document.body.classList.toggle('desktop-mini', isDesktopMini);
+    renderDrillStage();
+    syncPomoUI();
+    window.__TAURI__.core.invoke('set_mini_mode', {
+      enabled: isDesktopMini,
+      width: Number(pomoCfg.miniW) || 240,
+      height: Number(pomoCfg.miniH) || 360
+    }).catch(function () {});
+    setTimeout(function () { syncPomoUI(); fitMiniFonts(); }, 60);
+  }
+
+  pomoToggleBtn.addEventListener('click', function () {
+    pomoPanelEl.classList.toggle('open');
+    syncPomoUI();
+  });
+  pomoEnableBtn.addEventListener('click', function () { setPomoEnabled(!pomoCfg.enabled); });
+  pomoPanelEl.addEventListener('click', function (e) {
+    var pb = e.target.closest ? e.target.closest('[data-pomo-preset]') : null;
+    if (pb) {
+      var parts = pb.getAttribute('data-pomo-preset').split(',');
+      pomoCfg.work = parseInt(parts[0], 10) || 25;
+      pomoCfg.brk = parseInt(parts[1], 10) || 5;
+      pomoCfg.enabled = true;
+      pomoPhase = 'work';
+      pomoPaused = false;
+      pomoRemaining = pomoCfg.work * 60;
+      savePomoCfg();
+      startPomoLoop();
+      return;
+    }
+    var posBtn = e.target.closest ? e.target.closest('[data-pomo-pos]') : null;
+    if (posBtn) {
+      pomoCfg.pos = posBtn.getAttribute('data-pomo-pos');
+      savePomoCfg();
+      syncPomoUI();
+      return;
+    }
+    var layBtn = e.target.closest ? e.target.closest('[data-drill-lay]') : null;
+    if (layBtn) {
+      pomoCfg.layout = layBtn.getAttribute('data-drill-lay');
+      savePomoCfg();
+      renderDrillStage();
+      syncPomoUI();
+    }
+  });
+  pomoWorkSlider.addEventListener('input', function () {
+    pomoCfg.work = Math.max(1, Math.min(90, parseInt(pomoWorkSlider.value, 10) || 25));
+    if (pomoPhase === 'work') { pomoRemaining = pomoCfg.work * 60; pomoLastTs = Date.now(); }
+    if (!pomoCfg.enabled) setPomoEnabled(true);
+    else { savePomoCfg(); syncPomoUI(); }
+  });
+  pomoBreakSlider.addEventListener('input', function () {
+    pomoCfg.brk = Math.max(1, Math.min(30, parseInt(pomoBreakSlider.value, 10) || 5));
+    if (pomoPhase === 'break') { pomoRemaining = pomoCfg.brk * 60; pomoLastTs = Date.now(); }
+    if (!pomoCfg.enabled) setPomoEnabled(true);
+    else { savePomoCfg(); syncPomoUI(); }
+  });
+  drillPomoBar.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('.pomo-ibtn')) return;
+    togglePomoPause();
+  });
+  pomoPauseBtn.addEventListener('click', function (e) { e.stopPropagation(); togglePomoPause(); });
+  pomoResetBtn.addEventListener('click', function (e) { e.stopPropagation(); resetPomo(); });
+  pomoSkipBtn.addEventListener('click', function (e) { e.stopPropagation(); skipPomoPhase(); });
+  if (drillMiniBtn) drillMiniBtn.addEventListener('click', function () { setDesktopMini(!isDesktopMini); });
+  if (miniExitBtn) miniExitBtn.addEventListener('click', function () { setDesktopMini(false); });
+  if (miniLayoutBtn) {
+    miniLayoutBtn.addEventListener('click', function () {
+      var order = ['vertical', 'grid', 'horizontal'];
+      var idx = order.indexOf(pomoCfg.layout);
+      pomoCfg.layout = order[(idx + 1) % order.length];
+      savePomoCfg();
+      renderDrillStage();
+      syncPomoUI();
+    });
+  }
+  window.addEventListener('resize', function () {
+    if (isDesktopMini) {
+      pomoCfg.miniW = Math.max(50, Math.round(window.innerWidth));
+      pomoCfg.miniH = Math.max(34, Math.round(window.innerHeight));
+      savePomoCfg();
+      syncPomoUI();
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
+    if (e.key === 'Escape' && isDesktopMini) {
+      e.preventDefault();
+      setDesktopMini(false);
+    } else if ((e.key === 't' || e.key === 'T') && activeTab === 'drill' && pomoCfg.enabled) {
+      e.preventDefault();
+      togglePomoPause();
+    }
+  });
+
   // ==================== 初始化 ====================
   var initialTab = 'lab';
   (function parseQuery() {
@@ -2290,6 +2815,8 @@
   renderDrillSettingsUI();
   drawNextDrillBatch(false);
   syncDrillTimerLoop();
+  syncPomoUI();
+  if (pomoCfg.enabled) startPomoLoop();
 
   if (initialTab !== 'lab') switchTab(initialTab);
 })();
